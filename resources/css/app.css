@@ -1,0 +1,160 @@
+/*
+ * GSPN — public site and member area styles.
+ * Tailwind CSS 4 + daisyUI 5 with the single "gspn" theme (spec §9).
+ * The Filament admin panel has its own stylesheet: resources/css/filament/admin/theme.css.
+ */
+
+@import 'tailwindcss';
+
+/* Self-hosted variable fonts (no Google Fonts request) */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+
+/* Only scan the parts of the app that use daisyUI — never the Filament panel */
+@source '../views/layouts';
+@source '../views/components';
+@source '../views/pages';
+@source '../views/account';
+@source '../views/auth';
+@source '../views/livewire';
+@source '../views/mail';
+@source '../../app/Livewire';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+/* Built-in daisyUI themes off; GSPN ships one light theme */
+@plugin 'daisyui' {
+    themes: false;
+    logs: false;
+}
+
+@plugin 'daisyui/theme' {
+    name: 'gspn';
+    default: true;
+    prefersdark: false;
+    color-scheme: light;
+
+    /* Harmattan white → Sand → Dust, Ink text */
+    --color-base-100: #fbfaf7;
+    --color-base-200: #f3efe6;
+    --color-base-300: #e6e0d4;
+    --color-base-content: #1c2321;
+
+    /* Mandara green */
+    --color-primary: #0f4c45;
+    --color-primary-content: #ffffff;
+
+    /* Ink (used for quiet secondary buttons) */
+    --color-secondary: #1c2321;
+    --color-secondary-content: #fbfaf7;
+
+    /* Sukur ochre — accents only, never body text */
+    --color-accent: #c17f24;
+    --color-accent-content: #1c2321;
+
+    --color-neutral: #1c2321;
+    --color-neutral-content: #fbfaf7;
+
+    --color-info: #2563eb;
+    --color-info-content: #ffffff;
+    --color-success: #15803d;
+    --color-success-content: #ffffff;
+    --color-warning: #b45309;
+    --color-warning-content: #ffffff;
+    --color-error: #b91c1c;
+    --color-error-content: #ffffff;
+
+    --radius-selector: 0.5rem;
+    --radius-field: 0.5rem;
+    --radius-box: 0.75rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
+}
+
+@theme {
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Fraunces Variable', ui-serif, Georgia, serif;
+
+    /* Full brand ramps (spec §9.1) — e.g. bg-green-100, text-ochre-600 */
+    --color-green-50: #eef5f3;
+    --color-green-100: #d5e7e3;
+    --color-green-200: #a9cec6;
+    --color-green-300: #74ada2;
+    --color-green-400: #3f8a7e;
+    --color-green-500: #1e6b60;
+    --color-green-600: #0f4c45;
+    --color-green-700: #0c3e38;
+    --color-green-800: #09302c;
+    --color-green-900: #06211e;
+
+    --color-ochre-50: #fbf4e8;
+    --color-ochre-100: #f5e4c4;
+    --color-ochre-200: #ebc98a;
+    --color-ochre-300: #dfaa55;
+    --color-ochre-400: #c17f24;
+    --color-ochre-500: #a66c1c;
+    --color-ochre-600: #8a5a14;
+    --color-ochre-700: #6e470f;
+    --color-ochre-800: #52350b;
+    --color-ochre-900: #372307;
+
+    --color-muted: #5e6661;
+    --color-hint: #8e928c;
+}
+
+@layer base {
+    html {
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    body {
+        @apply bg-base-100 font-sans text-[17px] leading-[1.65] text-base-content md:text-lg;
+    }
+
+    h1,
+    h2,
+    h3,
+    .font-display {
+        @apply font-serif font-medium tracking-tight text-base-content;
+        font-optical-sizing: auto;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-primary;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer components {
+    /* Page container and the generous section rhythm (spec §9.3) */
+    .container-page {
+        @apply mx-auto w-full max-w-[1120px] px-6 md:px-12;
+    }
+
+    .section {
+        @apply py-16 md:py-28;
+    }
+
+    .measure {
+        @apply max-w-[65ch];
+    }
+
+    .eyebrow {
+        @apply text-xs font-medium tracking-[0.14em] text-ochre-600 uppercase;
+    }
+
+    .link-quiet {
+        @apply text-primary underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:decoration-primary;
+    }
+}

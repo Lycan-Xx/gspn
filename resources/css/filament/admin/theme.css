@@ -1,0 +1,10 @@
+/*
+ * GSPN — Filament admin panel theme.
+ * Filament's own Tailwind build. daisyUI is intentionally NOT loaded here.
+ * Filament already self-hosts Inter Variable, which matches the public site.
+ */
+
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
