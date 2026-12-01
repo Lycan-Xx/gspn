@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SitemapController;
@@ -31,3 +32,27 @@ Route::get('/robots.txt', function () {
 
     return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
 })->name('robots');
+
+/*
+|--------------------------------------------------------------------------
+| Registration and the member area
+|--------------------------------------------------------------------------
+| Sign-in, password reset and email verification routes come from Fortify.
+*/
+
+Route::view('/register', 'pages.register')->middleware('guest')->name('register');
+
+Route::middleware(['auth', 'verified', 'member'])
+    ->prefix('account')
+    ->name('account.')
+    ->controller(AccountController::class)
+    ->group(function () {
+        Route::get('/', 'overview')->name('overview');
+        Route::get('/profile', 'profile')->name('profile');
+        Route::get('/expertise', 'expertise')->name('expertise');
+        Route::get('/contribute', 'contribute')->name('contribute');
+        Route::get('/privacy', 'privacy')->name('privacy');
+        Route::get('/security', 'security')->name('security');
+        Route::get('/data', 'downloadData')->name('data');
+        Route::get('/photo', 'photo')->name('photo');
+    });
