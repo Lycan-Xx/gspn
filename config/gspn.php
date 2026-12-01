@@ -21,6 +21,12 @@ return [
     // Inbox that receives contact-form enquiries and admin alerts
     'admin_inbox' => env('GSPN_ADMIN_INBOX'),
 
+    // Legal owner of GSPN, named as data controller in the privacy policy (open item #2 in the spec)
+    'data_controller' => env('GSPN_DATA_CONTROLLER', '[GSPN legal owner name]'),
+
+    // Address for privacy requests shown on /privacy
+    'privacy_email' => env('GSPN_PRIVACY_EMAIL', env('GSPN_ADMIN_INBOX', 'privacy@example.com')),
+
     // Disk for member uploads (certificates, photos): "local" in dev, "r2" in production
     'files_disk' => env('GSPN_FILES_DISK', 'local'),
 

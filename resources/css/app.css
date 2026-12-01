@@ -154,6 +154,24 @@
         @apply text-xs font-medium tracking-[0.14em] text-ochre-600 uppercase;
     }
 
+    /* Long-form text (privacy policy) */
+    .prose-gspn h2 {
+        @apply font-serif text-2xl font-medium tracking-tight;
+    }
+
+    .prose-gspn p,
+    .prose-gspn ul {
+        @apply mt-4 text-muted;
+    }
+
+    .prose-gspn ul {
+        @apply list-disc space-y-2 pl-5 marker:text-accent;
+    }
+
+    .prose-gspn strong {
+        @apply font-semibold text-base-content;
+    }
+
     .link-quiet {
         @apply text-primary underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:decoration-primary;
     }
