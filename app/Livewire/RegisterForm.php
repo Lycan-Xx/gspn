@@ -71,6 +71,19 @@ class RegisterForm extends Component
     public string $turnstile_token = '';
 
     /**
+     * The home page's "Where do you live now?" picker links here with ?country=GB.
+     */
+    public function mount(): void
+    {
+        $country = strtoupper((string) request()->query('country', ''));
+
+        if (in_array($country, Countries::codes(), true)) {
+            $this->country_code = $country;
+            $this->updatedCountryCode($country);
+        }
+    }
+
+    /**
      * When the member picks a country of residence, default the phone dialling code to it.
      */
     public function updatedCountryCode(string $value): void

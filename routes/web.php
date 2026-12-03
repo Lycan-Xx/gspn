@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AdminFileController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SitemapController;
@@ -56,3 +57,13 @@ Route::middleware(['auth', 'verified', 'member'])
         Route::get('/data', 'downloadData')->name('data');
         Route::get('/photo', 'photo')->name('photo');
     });
+
+/*
+|--------------------------------------------------------------------------
+| Private files for administrators (the panel itself lives at /admin)
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/admin-files/members/{profile}/photo', [AdminFileController::class, 'memberPhoto'])
+    ->middleware('auth')
+    ->name('admin.member-photo');

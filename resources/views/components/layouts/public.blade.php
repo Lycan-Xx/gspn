@@ -3,6 +3,7 @@
     'description' => null,
     'image' => null,
     'noindex' => false,
+    'headerTone' => 'light',
 ])
 <!DOCTYPE html>
 <html lang="en" data-theme="gspn">
@@ -24,7 +25,7 @@
 <body class="flex min-h-dvh flex-col">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-field focus:bg-base-100 focus:px-4 focus:py-2">Skip to content</a>
 
-    <x-site-header />
+    <x-site-header :tone="$headerTone" />
 
     <main id="main" class="flex-1">
         {{ $slot }}

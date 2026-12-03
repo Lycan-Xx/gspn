@@ -1,4 +1,5 @@
 <x-layouts.public
+    header-tone="dark"
     description="GSPN is a network of Adamawa indigenes across Nigeria and the world. Register your expertise so Adamawa can find its own experts before it looks elsewhere."
 >
     <x-slot:head>
@@ -22,25 +23,49 @@
                 ],
             ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
         </script>
+        @vite(['resources/js/home.js'])
     </x-slot:head>
 
-    {{-- 1. Hero --}}
-    <section class="section pt-12 md:pt-20">
-        <div class="container-page grid items-center gap-12 md:grid-cols-[1.05fr_1fr] md:gap-16">
-            <div>
-                <p class="eyebrow">Global Scholars &amp; Professionals Network</p>
-                <h1 class="mt-5 text-[2.5rem] leading-[1.08] md:text-[4rem]">
+    {{-- 1. Hero: the world measured from Yola, and "Where do you live now?" --}}
+    <section class="relative overflow-hidden bg-green-700 text-base-100" data-distance-hero>
+        <div class="container-page grid gap-x-10 gap-y-10 pb-16 pt-10 md:grid-cols-[1.05fr_1fr] md:grid-rows-[auto_1fr] md:pb-20 md:pt-14 lg:gap-x-16">
+            <div class="md:col-start-1 md:row-start-1">
+                <h1 class="text-[2.6rem] font-normal leading-[1.04] text-base-100 md:text-[3.4rem] lg:text-[4rem]">
                     Adamawa’s expertise, wherever it lives.
                 </h1>
-                <p class="measure mt-6 text-lg text-muted md:text-xl">
-                    GSPN connects Adamawa indigenes across Nigeria and the world with opportunities to contribute to home.
+                <p class="measure mt-6 text-lg text-green-100/85 md:text-xl">
+                    GSPN is a register of Adamawa indigenes working across Nigeria and the world, so that home can find its own experts first.
                 </p>
-                <div class="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-                    <a href="{{ url('/register') }}" class="btn btn-primary h-12 px-7 text-base font-medium">Register your profile</a>
-                    <a href="#how-it-works" class="link-quiet text-base">How it works</a>
-                </div>
             </div>
-            <x-hero-arcs class="mx-auto w-full max-w-[520px]" />
+
+            <x-home.distance-map class="mx-auto w-full max-w-[620px] self-center md:col-start-2 md:row-span-2 md:row-start-1" />
+
+            <form action="{{ url('/register') }}" method="get" class="max-w-md md:col-start-1 md:row-start-2">
+                <label for="hero-country" class="block text-[15px] font-medium text-green-50">Where do you live now?</label>
+                <select
+                    id="hero-country"
+                    name="country"
+                    data-country
+                    class="select mt-2 h-12 w-full border-white/20 bg-green-800 text-base text-base-100 focus:border-ochre-300 focus:outline-ochre-300"
+                >
+                    <option value="">Choose a country</option>
+                    @foreach (\App\Support\Countries::options() as $code => $name)
+                        <option value="{{ $code }}">{{ $name }}</option>
+                    @endforeach
+                </select>
+
+                <div class="mt-6 min-h-[7.5rem]" data-readout aria-live="polite">
+                    <p class="text-green-100/70">Pick a country to see how far you are from home.</p>
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-center gap-x-7 gap-y-4">
+                    <button type="submit" class="btn h-12 border-0 bg-ochre-300 px-7 text-base font-medium text-green-900 shadow-none hover:bg-ochre-200" data-cta>
+                        Register your profile
+                    </button>
+                    <a href="#how-it-works" class="text-green-50 underline decoration-ochre-300/70 decoration-2 underline-offset-4 hover:decoration-ochre-300">How it works</a>
+                </div>
+            </form>
+
         </div>
     </section>
 
@@ -67,8 +92,7 @@
     <section class="section bg-base-200">
         <div class="container-page">
             <div class="measure">
-                <p class="eyebrow">Why GSPN</p>
-                <h2 class="mt-4 text-3xl leading-tight md:text-[2.5rem]">The expertise Adamawa needs is often already ours.</h2>
+                <h2 class="text-3xl leading-tight md:text-[2.5rem]">The expertise Adamawa needs is often already ours.</h2>
                 <p class="mt-6 text-muted">
                     Doctors in Riyadh, engineers in Toronto, lecturers in London, founders in Lagos and Abuja.
                     Adamawa’s sons and daughters are building careers everywhere. When the state needs a specialist,
@@ -84,24 +108,22 @@
     {{-- 4. How it works --}}
     <section id="how-it-works" class="section scroll-mt-8">
         <div class="container-page">
-            <p class="eyebrow">How it works</p>
-            <h2 class="mt-4 text-3xl md:text-[2.5rem]">Three steps, at your own pace.</h2>
+            <h2 class="text-3xl md:text-[2.5rem]">Three steps, at your own pace.</h2>
 
-            <ol class="mt-14 grid gap-12 md:grid-cols-3 md:gap-10">
+            <ol class="relative mt-14 grid gap-12 md:grid-cols-3 md:gap-10">
+                <span class="absolute left-[1.6rem] top-14 bottom-0 w-px bg-base-300 md:left-0 md:right-0 md:top-[1.6rem] md:bottom-auto md:h-px md:w-auto" aria-hidden="true"></span>
                 @foreach ([
-                    ['icon' => 'user-plus', 'title' => 'Register in 3 minutes', 'text' => 'Your name, where you’re from in Adamawa, where you live now, and your field. That’s all it takes to join.'],
-                    ['icon' => 'user-round-pen', 'title' => 'Complete your profile', 'text' => 'Add your qualifications, skills and experience whenever you have a moment. You decide what’s shared.'],
-                    ['icon' => 'send', 'title' => 'Be called when it matters', 'text' => 'When a project needs your kind of expertise, GSPN reaches out to you directly. You choose whether to take part.'],
+                    ['when' => 'About 3 minutes', 'title' => 'Register', 'text' => 'Your name, where you’re from in Adamawa, where you live now, and your field. That’s all it takes to join.'],
+                    ['when' => 'Whenever you like', 'title' => 'Complete your profile', 'text' => 'Add your qualifications, skills and experience when you have a moment. You decide what’s shared.'],
+                    ['when' => 'When it matters', 'title' => 'Be called on', 'text' => 'When a project needs your kind of expertise, GSPN contacts you directly. You choose whether to take part.'],
                 ] as $i => $step)
-                    <li>
-                        <div class="flex items-center gap-4">
-                            <span class="flex size-11 items-center justify-center rounded-full bg-green-50 text-primary">
-                                <x-dynamic-component :component="'lucide-'.$step['icon']" class="size-5" stroke-width="1.5" />
-                            </span>
-                            <span class="text-sm text-hint">Step {{ $i + 1 }}</span>
+                    <li class="relative grid grid-cols-[3.2rem_1fr] gap-x-5 md:block">
+                        <span class="relative z-10 flex size-[3.2rem] items-center justify-center rounded-full border border-base-300 bg-base-100 font-display text-2xl text-primary">{{ $i + 1 }}</span>
+                        <div class="md:mt-7">
+                            <p class="text-sm text-ochre-600">{{ $step['when'] }}</p>
+                            <h3 class="mt-1 font-sans text-lg font-semibold tracking-normal">{{ $step['title'] }}</h3>
+                            <p class="mt-2 text-muted">{{ $step['text'] }}</p>
                         </div>
-                        <h3 class="mt-5 font-sans text-lg font-semibold tracking-normal">{{ $step['title'] }}</h3>
-                        <p class="mt-2 text-muted">{{ $step['text'] }}</p>
                     </li>
                 @endforeach
             </ol>
@@ -113,8 +135,7 @@
         <section class="section bg-base-200">
             <div class="container-page">
                 <div class="measure">
-                    <p class="eyebrow">Every field counts</p>
-                    <h2 class="mt-4 text-3xl md:text-[2.5rem]">From medicine to agribusiness.</h2>
+                    <h2 class="text-3xl md:text-[2.5rem]">From medicine to agribusiness.</h2>
                     <p class="mt-5 text-muted">Whatever your profession, there’s a place for it in the network.</p>
                 </div>
 
@@ -135,8 +156,7 @@
         <section class="section">
             <div class="container-page grid gap-12 md:grid-cols-[1fr_1.4fr] md:gap-16">
                 <div>
-                    <p class="eyebrow">Ways to contribute</p>
-                    <h2 class="mt-4 text-3xl md:text-[2.5rem]">Give what fits your life.</h2>
+                    <h2 class="text-3xl md:text-[2.5rem]">Give what fits your life.</h2>
                     <p class="mt-5 text-muted">An hour of advice, a mentorship, a research partnership or an investment. Every kind of contribution helps.</p>
                 </div>
                 <ul class="grid gap-x-10 gap-y-4 sm:grid-cols-2">
@@ -152,8 +172,8 @@
     @endif
 
     {{-- 7. Image band (typographic until a photo of Adamawa is supplied) --}}
-    <section class="relative overflow-hidden bg-primary text-primary-content">
-        <div class="container-page py-20 md:py-28">
+    <section class="relative overflow-hidden bg-green-700 text-primary-content">
+        <div class="container-page relative z-10 py-20 md:py-32">
             <p class="font-display max-w-3xl text-[2rem] leading-tight text-primary-content md:text-5xl">
                 Home is still calling.
             </p>
@@ -161,9 +181,17 @@
                 From the Sukur terraces to the banks of the Benue, Adamawa’s future will be built by its people, including those far from home.
             </p>
         </div>
-        <svg class="pointer-events-none absolute -right-24 -bottom-24 h-[420px] w-[620px] text-accent opacity-40" viewBox="0 0 620 420" fill="none" aria-hidden="true">
-            <path d="M40 400 Q300 -60 600 300" stroke="currentColor" stroke-width="1.5" />
-            <path d="M120 420 Q360 40 620 360" stroke="currentColor" stroke-width="1" />
+        {{-- Contour lines after the Sukur terraces, a UNESCO site in Adamawa --}}
+        <svg class="pointer-events-none absolute inset-x-0 bottom-0 h-[340px] w-full text-ochre-300 md:left-auto md:w-[900px]" viewBox="0 0 900 360" preserveAspectRatio="xMaxYMax slice" fill="none" stroke-width="1.2" aria-hidden="true">
+            <path d="M0 66 C120 48 220 70 330 52 S540 34 640 50 S820 68 900 46" stroke="currentColor" stroke-opacity="0.07" />
+            <path d="M0 100 C120 82 220 104 330 86 S540 68 640 84 S820 102 900 80" stroke="currentColor" stroke-opacity="0.11" />
+            <path d="M0 134 C120 116 220 138 330 120 S540 102 640 118 S820 136 900 114" stroke="currentColor" stroke-opacity="0.14" />
+            <path d="M0 168 C120 150 220 172 330 154 S540 136 640 152 S820 170 900 148" stroke="currentColor" stroke-opacity="0.18" />
+            <path d="M0 202 C120 184 220 206 330 188 S540 170 640 186 S820 204 900 182" stroke="currentColor" stroke-opacity="0.21" />
+            <path d="M0 236 C120 218 220 240 330 222 S540 204 640 220 S820 238 900 216" stroke="currentColor" stroke-opacity="0.25" />
+            <path d="M0 270 C120 252 220 274 330 256 S540 238 640 254 S820 272 900 250" stroke="currentColor" stroke-opacity="0.28" />
+            <path d="M0 304 C120 286 220 308 330 290 S540 272 640 288 S820 306 900 284" stroke="currentColor" stroke-opacity="0.32" />
+            <path d="M0 338 C120 320 220 342 330 324 S540 306 640 322 S820 340 900 318" stroke="currentColor" stroke-opacity="0.35" />
         </svg>
     </section>
 
