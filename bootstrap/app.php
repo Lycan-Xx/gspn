@@ -19,6 +19,17 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Signed-in members who visit /login or /register go to their account
         $middleware->redirectUsersTo('/account');
+
+        // Behind a platform load balancer (Northflank, Cloudflare), trust its
+        // X-Forwarded-* headers so URLs, redirects and cookies use https.
+        // Set TRUSTED_PROXIES="*" there; leave it unset on plain shared hosting.
+        $trustedProxies = env('TRUSTED_PROXIES');
+
+        if (filled($trustedProxies)) {
+            $middleware->trustProxies(
+                at: $trustedProxies === '*' ? '*' : array_map('trim', explode(',', $trustedProxies)),
+            );
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
