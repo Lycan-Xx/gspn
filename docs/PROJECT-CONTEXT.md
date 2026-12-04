@@ -4,7 +4,7 @@ Read this first when picking the project up in a new session. It records what ha
 built, why things are the way they are, and what is left. `docs/GSPN-SPEC.md` is still the
 source of truth for behaviour; `CLAUDE.md` has the short coding guide.
 
-Last updated: 3 December 2026.
+Last updated: 4 December 2026.
 
 ---
 
@@ -51,10 +51,10 @@ Last updated: 3 December 2026.
 | Admin panel | Filament 5.12 at `/admin`, own theme `resources/css/filament/admin/theme.css` |
 | Public UI | Tailwind 4 + daisyUI 5 (custom `gspn` theme), fonts Fraunces + Inter (fontsource), Lucide icons (`<x-lucide-name/>`) |
 | Audit log | spatie/laravel-activitylog v5 via `App\Support\AdminLog::record()` |
-| Database | PostgreSQL (Neon in production, Northflank addon on staging), SQLite locally |
+| Database | PostgreSQL on Neon (production, and a free `gspn-staging` project for staging), SQLite locally |
 | Mail | Resend (accounts being set up); `MAIL_MAILER=log` until then |
 | Files | Cloudflare R2 `r2` disk planned; `local` private disk for now |
-| Hosting | Production: Truehost shared cPanel (yearly, Naira). Staging: Northflank free tier (Docker) |
+| Hosting | Production: Truehost shared cPanel (yearly, Naira). Staging: Northflank pay-as-you-go (Docker, about $5.40/month) |
 
 Brand colours: Mandara green `#0F4C45`, Sukur ochre `#C17F24` (text-safe `#8A5A14`), base
 `#FBFAF7 / #F3EFE6 / #E6E0D4`, ink `#1C2321`. Full ramps are Tailwind theme colours
@@ -70,10 +70,10 @@ Brand colours: Mandara green `#0F4C45`, Sukur ochre `#C17F24` (text-safe `#8A5A1
 | M2 Data model | Enums, migrations, models, Countries/ProfileCompleteness helpers, seeders (21 LGAs, 17 sectors, 12 contribution types, super admin, 60 demo members), factories | Committed |
 | M3 Public site | Home, about, privacy, contact (honeypot + Turnstile), sitemap, robots, SEO component | Committed |
 | M4 Members | Registration (consents, E.164 phones), Fortify login/verify/reset, member area: profile, expertise, contribute, privacy, security, photo, data download, deletion request | Committed |
-| M5 Admin panel | Members resource (13 filters, tabs, verify, request correction, contact, notes, suspend, delete with DELETE confirm, Excel export), dashboard (stats + 7 charts), enquiries inbox, sectors, contribution types, admins with email invite, read-only activity log, policies | Written and tested; check `git log` that it is committed |
-| Home redesign | Hero map of the world centred on Yola with true distances, "Where do you live now?" picker linking to `/register?country=XX`, dark header variant, timeline steps, Sukur terrace band | Written and tested; check it is committed |
-| Fixes | Cache stores plain arrays only (`PageController`), dashboard widget test | Written |
-| Staging setup | `Dockerfile`, `.dockerignore`, `docker/start.sh`, `docker/php.ini`, `TRUSTED_PROXIES` in `bootstrap/app.php`, `docs/deploy-northflank.md` | Written; Northflank setup in progress |
+| M5 Admin panel | Members resource (13 filters, tabs, verify, request correction, contact, notes, suspend, delete with DELETE confirm, Excel export), dashboard (stats + 7 charts), enquiries inbox, sectors, contribution types, admins with email invite, read-only activity log, policies | Committed |
+| Home redesign | Hero map of the world centred on Yola with true distances, "Where do you live now?" picker linking to `/register?country=XX`, dark header variant, timeline steps, Sukur terrace band | Committed |
+| Fixes | Cache stores plain arrays only (`PageController`), dashboard widget test | Committed |
+| Staging setup | `Dockerfile`, `.dockerignore`, `docker/start.sh`, `docker/php.ini`, `TRUSTED_PROXIES` in `bootstrap/app.php`, `docs/deploy-northflank.md` | Committed; live at https://p01--gspn-web--dnb45sl2dxqh.code.run since 4 Dec |
 
 **Tests:** 73 expected to pass with `php artisan test` (feature tests per milestone plus
 `CachedPagesTest`, `HomeHeroTest`, `AdminPanelTest`).
@@ -97,7 +97,8 @@ Brand colours: Mandara green `#0F4C45`, Sukur ochre `#C17F24` (text-safe `#8A5A1
 - **daisyUI never loads in Filament**; the panel has its own Vite theme.
 - **Public stats appear only at 25+ members** (`gspn.public_stats_threshold`).
 - **Consents are append-only** in `consents` (NDPA 2023); the current state lives on `member_profiles`.
-- **Staging host:** Northflank free tier. Rejected: Wasmer (its official PHP is 8.3, and Filament
+- **Staging host:** Northflank, app service only on `nf-compute-20` (pay as you go; the account has
+  no free plan), with the database on Neon's free plan instead of a Northflank addon. Rejected: Wasmer (its official PHP is 8.3, and Filament
   needs extensions it may lack); Laravel Cloud ($5/month judged too expensive); Render (sleeps, slow wake).
 - **Queue:** `sync` on staging; on Truehost a cron runs `queue:work --stop-when-empty`.
 
@@ -112,8 +113,11 @@ Brand colours: Mandara green `#0F4C45`, Sukur ochre `#C17F24` (text-safe `#8A5A1
 - **Windows dev:** Scoop installed PHP 8.6 first (too new); use `versions/php84`. PHP needs
   `~/scoop/apps/php84/current/cli/conf.d/gspn.ini` with extensions and OPcache, plus
   `PHP_INI_SCAN_DIR` in `~/.bashrc`. Without OPcache the admin panel hit the 30-second limit.
-- **Neon:** use the pooled host with `sslmode=require`. An old libpq may need
-  `&options=endpoint%3Dep-xxxx` in `DB_URL`.
+- **Neon:** use the **direct** host (no `-pooler`) with `sslmode=require`. Through the pooled host,
+  migrations failed with `SQLSTATE[25P02] current transaction is aborted` on the first migration.
+  An old libpq may need `&options=endpoint%3Dep-xxxx` in `DB_URL`.
+- **`MAIL_MAILER=log` needs `LOG_LEVEL=debug`:** the log mailer writes emails at debug level, so
+  with `info` the admin sign-in code never appears in the logs.
 - **Northflank** asked for pasted Dockerfile content when it didn't find one in the repo. A
   self-contained version (PHP settings and start script inlined) works; push the repo Dockerfile
   and set the path to `/Dockerfile` instead when possible.
@@ -128,11 +132,10 @@ Brand colours: Mandara green `#0F4C45`, Sukur ochre `#C17F24` (text-safe `#8A5A1
 
 ### Now: staging on Northflank (see `docs/deploy-northflank.md`)
 
-1. Commit and push everything to GitHub (`Lycan-Xx/gspn`, branches `master` and `staging`).
-2. Northflank project, PostgreSQL addon, secret group, combined service (Dockerfile, port 8080, `/up`).
-3. Set `APP_URL` to the `code.run` address, sign in at `/admin` (MFA code appears in the logs).
-4. Optional demo data: `php artisan db:seed --class=DemoMemberSeeder --force` from the service shell.
-5. Walk Musa through it.
+Done on 4 Dec: staging is live and the super admin can sign in at `/admin`.
+
+1. Optional demo data: `php artisan db:seed --class=DemoMemberSeeder --force` from the service shell.
+2. Walk Musa through it. Pause or delete `gspn-web` afterwards if staging isn't needed.
 
 ### M6: launch prep (by Sun 6 Dec)
 
