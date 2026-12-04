@@ -54,7 +54,7 @@ Last updated: 4 December 2026.
 | Database | PostgreSQL on Neon (production, and a free `gspn-staging` project for staging), SQLite locally |
 | Mail | Resend (accounts being set up); `MAIL_MAILER=log` until then |
 | Files | Cloudflare R2 `r2` disk planned; `local` private disk for now |
-| Hosting | Production: Truehost shared cPanel (yearly, Naira). Staging: Northflank pay-as-you-go (Docker, about $5.40/month) |
+| Hosting | Production: Truehost shared cPanel (yearly, Naira). Staging: Northflank Developer Sandbox, free (Docker) |
 
 Brand colours: Mandara green `#0F4C45`, Sukur ochre `#C17F24` (text-safe `#8A5A14`), base
 `#FBFAF7 / #F3EFE6 / #E6E0D4`, ink `#1C2321`. Full ramps are Tailwind theme colours
@@ -73,7 +73,7 @@ Brand colours: Mandara green `#0F4C45`, Sukur ochre `#C17F24` (text-safe `#8A5A1
 | M5 Admin panel | Members resource (13 filters, tabs, verify, request correction, contact, notes, suspend, delete with DELETE confirm, Excel export), dashboard (stats + 7 charts), enquiries inbox, sectors, contribution types, admins with email invite, read-only activity log, policies | Committed |
 | Home redesign | Hero map of the world centred on Yola with true distances, "Where do you live now?" picker linking to `/register?country=XX`, dark header variant, timeline steps, Sukur terrace band | Committed |
 | Fixes | Cache stores plain arrays only (`PageController`), dashboard widget test | Committed |
-| Staging setup | `Dockerfile`, `.dockerignore`, `docker/start.sh`, `docker/php.ini`, `TRUSTED_PROXIES` in `bootstrap/app.php`, `docs/deploy-northflank.md` | Committed; live at https://p01--gspn-web--dnb45sl2dxqh.code.run since 4 Dec |
+| Staging setup | `Dockerfile`, `.dockerignore`, `docker/start.sh`, `docker/php.ini`, `TRUSTED_PROXIES` in `bootstrap/app.php`, `docs/deploy-northflank.md` | Committed; live at https://p01--gspn-web--5nvgpmvf4q92.code.run (free plan) since 4 Dec |
 
 **Tests:** 73 expected to pass with `php artisan test` (feature tests per milestone plus
 `CachedPagesTest`, `HomeHeroTest`, `AdminPanelTest`).
@@ -97,8 +97,10 @@ Brand colours: Mandara green `#0F4C45`, Sukur ochre `#C17F24` (text-safe `#8A5A1
 - **daisyUI never loads in Filament**; the panel has its own Vite theme.
 - **Public stats appear only at 25+ members** (`gspn.public_stats_threshold`).
 - **Consents are append-only** in `consents` (NDPA 2023); the current state lives on `member_profiles`.
-- **Staging host:** Northflank, app service only on `nf-compute-20` (pay as you go; the account has
-  no free plan), with the database on Neon's free plan instead of a Northflank addon. Rejected: Wasmer (its official PHP is 8.3, and Filament
+- **Staging host:** Northflank Developer Sandbox (free), app service on `nf-compute-10`
+  (0.1 vCPU, 256 MB), with the database on Neon's free plan instead of a Northflank addon.
+  Switching from Pay as you go is blocked while a paid project exists; the first project
+  was deleted and staging rebuilt in a free one. Rejected: Wasmer (its official PHP is 8.3, and Filament
   needs extensions it may lack); Laravel Cloud ($5/month judged too expensive); Render (sleeps, slow wake).
 - **Queue:** `sync` on staging; on Truehost a cron runs `queue:work --stop-when-empty`.
 
@@ -135,7 +137,7 @@ Brand colours: Mandara green `#0F4C45`, Sukur ochre `#C17F24` (text-safe `#8A5A1
 Done on 4 Dec: staging is live and the super admin can sign in at `/admin`.
 
 1. Optional demo data: `php artisan db:seed --class=DemoMemberSeeder --force` from the service shell.
-2. Walk Musa through it. Pause or delete `gspn-web` afterwards if staging isn't needed.
+2. Walk Musa through it. Watch **Events** for `OOMKilled`: 256 MB is tight.
 
 ### M6: launch prep (by Sun 6 Dec)
 

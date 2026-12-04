@@ -1,27 +1,35 @@
 # Staging on Northflank
 
-Staging runs the app in a Docker container on Northflank, with the database on Neon's
-free plan. Pushing to the `staging` branch rebuilds and redeploys it automatically.
-Production goes to Truehost and is not covered here.
+Staging runs the app in a Docker container on Northflank's free Developer Sandbox, with
+the database on Neon's free plan. Pushing to the `staging` branch rebuilds and redeploys
+it automatically. Production goes to Truehost and is not covered here.
 
-- **Live address:** https://p01--gspn-web--dnb45sl2dxqh.code.run (admin at `/admin`)
-- **Northflank:** team `lycan-xx's team`, project `Default` (Europe West, London),
-  service `gspn-web`, secret group `gspn-staging`
+- **Live address:** https://p01--gspn-web--5nvgpmvf4q92.code.run (admin at `/admin`)
+- **Northflank:** team `lycan-xx's team` on the **Developer Sandbox** (free) plan, project
+  `gspn` (Europe West, London), service `gspn-web`, secret group `gspn-staging`
 - **Neon:** project `gspn-staging` (AWS Europe West 2, London), database `neondb`
 
 ## Cost
 
-Northflank has **no free plan** on this account: it is pay as you go, billed by the hour,
-with a $50/month billing limit set on the team.
+Both parts are free.
 
 | Part | Plan | Price |
 | --- | --- | --- |
-| App service | `nf-compute-20` (0.2 shared vCPU, 512 MB) | $5.40/month, about $0.18/day |
-| Builds | `nf-compute-400-16` build machine | $6.67 per 1,000 minutes, about 2 minutes per build |
+| App service | `nf-compute-10` (0.1 shared vCPU, 256 MB), the only size free projects allow | $0 |
+| Builds | `nf-compute-400-16` build machine | $0 (no price shown on the free plan) |
 | Database | Neon free plan | $0 |
 
-A Northflank PostgreSQL addon was **not** used: its smallest workable plan is $5.40/month
-and the default is $18.90/month. Pause or delete `gspn-web` when staging is not needed.
+The Sandbox gives up to $20/month of resources on Northflank Cloud across 2 services,
+2 jobs and 1 database, always on with no sleeping. Autoscaling is not available.
+
+History: staging first ran on 3–4 December in a project created on Pay as you go
+(`nf-compute-20`, $5.40/month), which cost $0.19. Northflank refuses the switch to the
+Sandbox while a paid project exists, so that project was deleted and staging rebuilt in a
+new free project. A Northflank PostgreSQL addon was never used (smallest workable plan
+$5.40/month, default $18.90/month).
+
+**Watch the memory.** 256 MB is tight for Laravel and Filament. If the container restarts
+with `OOMKilled` in **Events**, the options are tuning PHP or paying for `nf-compute-20`.
 
 ## What's in the repo
 
@@ -47,7 +55,8 @@ git switch master
 
 ### 2. Connect GitHub to Northflank
 
-In Northflank's team settings, **Git integrations**, connect GitHub.
+Sign up on the free **Developer Sandbox** plan. In the team settings, **Git integrations**,
+connect GitHub. Create a project (`gspn`, Europe West) while on the Sandbox, so it is a free project.
 
 Northflank's onboarding may commit its own Dockerfile to `master`. Keep the repository's
 Dockerfile instead (it uses the `docker/` folder).
@@ -66,7 +75,7 @@ with `SQLSTATE[25P02] current transaction is aborted` on the first migration (cr
 
 ### 4. Create the secret group (environment variables)
 
-In the project: **Create new → Secret group**.
+In the `gspn` project: **Create new → Secret group**.
 
 - **Name:** `gspn-staging`, type **Secret values**
 - **Scope:** **Runtime** (the build doesn't need these values, so secrets stay out of it)
@@ -80,7 +89,7 @@ APP_NAME=GSPN
 APP_ENV=staging
 APP_KEY=base64:PASTE_FROM_KEY_GENERATE
 APP_DEBUG=false
-APP_URL=https://p01--gspn-web--dnb45sl2dxqh.code.run
+APP_URL=https://p01--gspn-web--5nvgpmvf4q92.code.run
 APP_TIMEZONE=Africa/Lagos
 TRUSTED_PROXIES=*
 LOG_CHANNEL=stderr
@@ -118,16 +127,16 @@ On a fresh setup, `APP_URL` is only known after the service exists (step 5): set
 | Repository / branch | `lycan-xx/gspn`, `staging` |
 | Build type | Dockerfile, context `/`, location `/Dockerfile`, source **Repository** (click **Verify**) |
 | Continuous integration | on |
-| Compute plan | **`nf-compute-20`** (the default is the $18/month plan) |
+| Compute plan | `nf-compute-10` (fixed on free projects) |
 | Build resources | default |
 | Port | `8080`, HTTP, **publicly exposed** |
 | Runtime variables | none (they come from `gspn-staging`) |
 | Build arguments | `INSTALL_DEV=true` (lets the demo-data seeder use Faker) |
 | Docker runtime mode | Default configuration |
-| Health check | **Readiness**, HTTP, path `/up`, port `8080`, initial delay 30 s, interval 10 s, failure threshold 6 |
+| Health check | **Readiness**, HTTP, path `/up`, port `8080`, initial delay 60 s, interval 10 s, failure threshold 12 |
 
 Use a readiness check, not liveness: start-up (caching, migrations, seeding) can take a
-minute on 0.2 vCPU, and a liveness check could kill it half way. The first build takes
+minute or more on 0.1 vCPU, and a liveness check could kill it half way. The first build takes
 about 2–3 minutes.
 
 ### 6. Finish the first deploy
@@ -158,4 +167,4 @@ Northflank rebuilds and redeploys on every push to `staging`. Migrations run on 
   verified `MAIL_FROM_ADDRESS`, and `LOG_LEVEL` can go back to `info`.
 - **Neon sleeps.** The free database suspends after a few idle minutes, so the first
   request after a quiet spell takes a second longer.
-- **Speed.** 0.2 vCPU is small, so the admin panel is slower than on your laptop.
+- **Speed.** 0.1 vCPU is small, so the admin panel is slower than on your laptop.
