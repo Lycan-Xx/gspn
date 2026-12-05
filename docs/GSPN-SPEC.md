@@ -8,7 +8,7 @@
 | Project ref | LF-2026-007 |
 | Client | Musa (GSPN) |
 | Built by | LycanForge (Mohammad Sani Bello) |
-| Spec version | 1.0, 30 Nov 2026 |
+| Spec version | 1.2, 5 Dec 2026 (1.1: home page redesign, see §7.1, §9.3, §9.5, §9.7, §11. 1.2: registration cut to account and background, onboarding flow, verification switch, see §5, §7.2, §7.3, §7.5, §8) |
 | Engagement | Build and hand over (all accounts in GSPN's name) |
 | Phase 1 go-live | Sun 6 Dec 2026 |
 | Phase 2 + handover | Sun 13 Dec 2026 |
@@ -23,7 +23,7 @@ GSPN is a database of Adamawa State indigenes living outside the state (elsewher
 
 The platform has three jobs:
 
-1. **Collect.** Let professionals register in under 3 minutes, then complete a richer profile at their own pace.
+1. **Collect.** Let professionals register in about a minute, then complete a richer profile through a guided onboarding flow at their own pace.
 2. **Find.** Give GSPN admins a fast way to search, filter, verify and export the database.
 3. **Reach.** Invite people from existing email lists to join, and send updates to registered members.
 
@@ -111,10 +111,11 @@ resources/css/filament/admin/theme.css   -> Filament panel only     (php artisan
 | `/about` | About GSPN | none | yes | P1 |
 | `/privacy` | Privacy policy | none | yes | P1 |
 | `/contact` | Contact form | none | yes | P1 |
-| `/register` | Registration step one | guest | yes | P1 |
+| `/register` | Registration: account and background | guest | yes | P1 |
 | `/login`, `/forgot-password`, `/reset-password/{token}` | Auth | guest | noindex | P1 |
-| `/email/verify` | Verify notice | auth | noindex | P1 |
-| `/account` | Member overview with profile completeness | auth + verified | noindex | P1 |
+| `/email/verify` | Verify notice (only while verification is on, §8) | auth | noindex | P1 |
+| `/account` | Member overview with profile completeness and the "Complete your profile" prompt | auth + verified | noindex | P1 |
+| `/account/onboarding` | "Complete your profile": the step-by-step onboarding flow (§7.3) | auth + verified | noindex | P1 |
 | `/account/profile` | Personal and professional details | auth + verified | noindex | P1 |
 | `/account/expertise` | Qualifications, certifications, skills | auth + verified | noindex | P1 |
 | `/account/contribute` | Contribution areas and availability | auth + verified | noindex | P1 |
@@ -222,15 +223,15 @@ Laravel defaults: `jobs`, `job_batches`, `failed_jobs`, `cache`, `sessions` (dat
 
 **Home (`/`)** is one scroll, in this order:
 
-1. **Hero.** Serif headline, one supporting sentence, primary button "Register your profile", text link "How it works". The visual is a light inline SVG of thin arcs travelling from a dot (Adamawa) to dots around a minimal world outline. No photo here, so LCP stays fast.
+1. **Hero.** Full-bleed Adamawa landscapes that slowly cross-fade (Mandara Mountains from Yola, then Sukur), with a pause button. Over them: a pill badge, the serif headline, one supporting sentence, and an interactive **3D globe** (§9.7) with ochre threads from diaspora cities to Yola. A glass card asks "Where do you live now?": picking a country turns the globe to that thread and shows the true distance, and the primary pill button "Register your profile" carries the country to `/register`. Secondary pill: "How it works". The first photo is the LCP image (AVIF, `fetchpriority="high"`).
    - Suggested headline: **"Adamawa's expertise, wherever it lives."**
    - Supporting line: "GSPN connects Adamawa indigenes across Nigeria and the world with opportunities to contribute to home."
-2. **Numbers strip.** Professionals · countries · sectors · LGAs represented, from cached live counts (10 minutes). **Hidden until at least 25 verified-email members**, because small numbers undersell the network.
+2. **Numbers strip.** A glass strip along the bottom of the hero: professionals · countries · sectors · LGAs represented, from cached live counts (10 minutes). **Live counts stay hidden until at least 25 members**, because small numbers undersell the network; until then the strip shows fixed facts (21 LGAs, the number of sectors, 1 minute to register, 1 UNESCO site).
 3. **Why it matters.** 2–3 sentences: the state should be able to find its own experts before outsourcing.
-4. **How it works.** Three steps with Lucide icons: Register (3 minutes) → Complete your profile → Get called when your expertise is needed.
+4. **How it works.** Three steps with Lucide icons: Register (about a minute) → Complete your profile (guided, at your own pace) → Get called when your expertise is needed.
 5. **Sectors.** Quiet grid of the 17 sectors (icon and name, no cards, just space).
 6. **Ways to contribute.** The contribution types as a simple two-column list.
-7. **Image band.** One wide landscape photo of Adamawa (see §9.5) with a short caption, e.g. "Home is still calling."
+7. **Image band.** A wide, rounded photo of the Benue at Yola (see §9.5) with the caption "Home is still calling." on a glass panel.
 8. **Privacy promise.** "Your contact details are never public. You decide what's shared, and you can leave at any time." Links to /privacy.
 9. **Closing call to action.** "Add your expertise to the network" plus the register button.
 
@@ -242,49 +243,54 @@ Laravel defaults: `jobs`, `job_batches`, `failed_jobs`, `cache`, `sessions` (dat
 
 ### 7.2 Registration [P1]
 
-A single-page Livewire form, step one only. Target completion is under 3 minutes.
+A single-page Livewire form asking only for the **account and background**. Target completion is about a minute.
+Everything else (contact details, location, work, skills, contribution, bio) is gathered afterwards in onboarding (§7.3).
 
 | Field | Rules |
 |---|---|
 | Full name | required, 3–120 chars |
 | Email | required, valid, unique (case-insensitive) |
 | Password + confirm | required, min 10 chars, `Password::defaults()` with uncompromised check |
-| Phone | required. Country dial-code select + number, normalised to E.164 |
 | Adamawa LGA of origin | required, select (21) |
-| Town / community | required |
-| Country of residence | required, searchable select. Nigeria allowed |
-| City (and state if Nigeria) | required |
-| Returnee? | checkbox: "I studied abroad and have returned home" |
-| Primary sector | required, select (17) |
-| Other sectors | optional, up to 2 more |
-| Highest qualification | required, select |
-| Years of experience | required, band select |
-| Preferred contact method | required: email / phone / WhatsApp |
+| Country of residence | required, select. Nigeria allowed. Prefilled from the home page picker (`?country=GB`) |
 | Consent: data processing | **required** checkbox. Text links to /privacy |
-| Consent: GSPN may contact me about opportunities | optional checkbox, pre-ticked: no |
-| Newsletter | optional checkbox: "Send me GSPN updates" |
 
 On submit:
-1. Create `users` (role member) and `member_profiles`, and write rows to `consents`.
-2. Send a verification email (Resend transactional).
+1. Create `users` (role member) and `member_profiles` (LGA and country only), and write the data-processing row to `consents`. The contact and newsletter consents are asked in onboarding step 1.
+2. While verification is on (§8): send a verification email and redirect to `/email/verify`; the welcome email follows verification. While it is off: send the welcome email and redirect straight to `/account`.
 3. If a `contacts` row exists for this email, set `status=registered` and link `user_id` [P2].
-4. Redirect to `/email/verify`, then to `/account` with a welcome state that points to the next thing to complete.
+4. `/account` opens the "Complete your profile" prompt (§7.3).
 
 Protection: Turnstile, honeypot, rate limit 10 per hour per IP.
 
 ### 7.3 Member area [P1, certificates P2]
 
-- **Overview:** greeting, profile completeness ring (0–100%), the next 1–2 suggested steps, and verification status badge.
-- **Profile:** everything from step one is editable, plus photo (optional), job title, employer, bio, career summary.
+- **Onboarding ("Complete your profile", `/account/onboarding`):** six short steps, each saved to the profile as soon as it's submitted:
+
+  | Step | Fields | Needed to continue |
+  |---|---|---|
+  | 1. How we reach you | phone (dial-code select + number, E.164), preferred contact (email / phone / WhatsApp), "GSPN may contact me" and newsletter consents (logged in `consents`) | phone |
+  | 2. Where you are | town / community of origin, city (and state if Nigeria), returnee checkbox | town and city |
+  | 3. Your work | main sector, up to 2 more, highest qualification, experience band, job title, employer | main sector, qualification, experience |
+  | 4. Your skills | skills as tags (aim for 3+), LinkedIn | nothing (skippable) |
+  | 5. How you can help | contribution types, availability toggles | nothing (skippable) |
+  | 6. About you | bio, career summary | nothing (skippable) |
+
+  - **Save and continue** checks the step's key details and moves on. **Save and finish later** keeps whatever is filled in and returns to the overview. Steps 4–6 have **Skip for now**. Any step can be opened from the step list.
+  - Progress isn't stored separately: a step is done when its key details are on the profile (`App\Support\Onboarding`). The member resumes at the first unfinished step after signing out and back in, or after filling something in on another page.
+  - **Prompt:** until steps 1–3 ("the basics") are done, `/account` opens a "Let's complete your profile" dialog once per sign-in (Start now / Later). Until all six are done, the overview shows a "Complete your profile" banner with step progress. This dialog is the one exception to "no popups" (§9.3) and lives only in the member area.
+  - Admins see members who haven't finished the basics under **Still onboarding** in the members list.
+- **Overview:** greeting, onboarding banner, profile completeness ring (0–100%), the next 1–2 suggested steps, and verification status badge.
+- **Profile:** everything from registration and onboarding steps 1–3 is editable, plus photo (optional), job title, employer, bio, career summary.
 - **Expertise:** repeatable qualifications (degree / certification / membership), up to 20 skills as tags, specialisation per sector, achievements, publications, LinkedIn and website.
 - **Contribute:** contribution types (multi-select checkboxes) plus a free-text note, and availability toggles (engagements, virtual, physical in Adamawa, mentoring, project support) with short / long / both term.
 - **Certificates [P2]:** upload, list, status (pending / accepted / rejected with the admin note), delete own pending file.
 - **Privacy:** toggles for `contactable_by_gspn`, `newsletter_opt_in` and `share_with_partners` (labelled "Phase 2: approved partner organisations", default off). Each change writes a `consents` row. Also:
   - **Withdraw consent and request deletion:** confirm dialog, sets `deletion_requested_at`, notifies admins.
   - **Download my data:** a JSON file of their own profile (NDPA access right). Cheap to build, good signal.
-- **Security:** change password, change email (re-verify).
+- **Security:** change password, change email (re-verify while verification is on).
 
-**Completeness score:** weights add up to 100. Step-one fields 40, photo 5, bio 10, career summary 10, qualifications 10, skills 10, contribution and availability 10, links 5.
+**Completeness score:** weights add up to 100. The basics (onboarding steps 1–3 plus LGA and country) 40, photo 5, bio 10, career summary 10, qualifications 10, skills 10, contribution and availability 10, links 5.
 
 ### 7.4 Admin panel (Filament) [P1, outreach P2]
 
@@ -328,10 +334,10 @@ Sent with the Resend mail driver (`MAIL_MAILER=resend`) from `GSPN <hello@[domai
 
 | Email | Trigger |
 |---|---|
-| Verify your email | Registration, email change |
-| Welcome to GSPN | After verification (next steps plus profile link) |
+| Verify your email | Registration, email change (only while verification is on, §8) |
+| Welcome to GSPN | After verification, or at registration while verification is off (next steps plus profile link) |
 | Reset password | Fortify |
-| Admin sign-in code | Filament MFA (email code) |
+| Admin sign-in code | Filament MFA (email code), only while verification is on (§8) |
 | Profile verified / needs correction | Admin action |
 | Certificate accepted / rejected [P2] | Admin action |
 | A message from GSPN | Admin "Contact member" |
@@ -356,7 +362,8 @@ Sent with the Resend mail driver (`MAIL_MAILER=resend`) from `GSPN <hello@[domai
 - HTTPS everywhere (Cloudflare Full strict plus host SSL). HSTS via Cloudflare.
 - Document root points to `/public`. `.env` is outside the web root. `APP_DEBUG=false`.
 - Password hashing (bcrypt, Laravel default). Uncompromised-password check on registration.
-- Admin panel: MFA (email code) is **required** for every admin.
+- Admin panel: MFA (email code) is **required** for every admin, while verification is on (below).
+- **Verification switch (temporary):** `GSPN_REQUIRE_EMAIL_VERIFICATION` (`config('gspn.require_email_verification')`) controls both member email verification and the admin email sign-in code. It is **off during testing and the first weeks in production**, so members sign up and sign in straight away and admins reach `/admin` with email and password only. While it is off: no verification emails are sent, every account passes the `verified` middleware (`User::hasVerifiedEmail()`), the real `email_verified_at` is left as is (admins still see who has confirmed), and public counts include unconfirmed members. **Turn it on after launch**: members who haven't confirmed are then asked to before they can open `/account`, and admins must set up the email code at their next sign-in.
 - Rate limits: login 5/min per email+IP, register 10/h per IP, contact 5/h per IP, password reset 5/h.
 - CSRF (default), Eloquent and query builder only (no raw interpolated SQL), Blade escaping (no `{!! !!}` on user input). Campaign HTML is the only rich HTML, it's admin-authored, and it's rendered only in emails.
 - Uploads: MIME sniffing plus extension allowlist, size limit, random filenames, private R2 bucket, short-lived signed URLs, never served from `public/`.
@@ -444,11 +451,11 @@ Light theme only for the MVP. Dark mode is not needed, and dropping it halves th
 
 - Content container max width 1120px. Text blocks max 680px. Generous side padding (24px mobile, 48px desktop).
 - Section vertical padding: **96–128px desktop, 64px mobile**. Sections alternate `base-100` and `base-200` instead of using dividers.
-- One primary button per view. Everything else is a secondary (outline/ghost) button or a text link.
-- No shadows (`--depth: 0`). Separate things with space first, then a hairline `base-300` border if needed.
-- No carousels, popups, chat widgets, cookie walls (no tracking cookies are used, so no banner is needed), auto-playing media or stock "handshake" photos.
-- Cards only where a thing is genuinely a card (e.g. the member overview). Public pages are mostly bare text on space.
-- Motion: none, except a 150ms fade on hover states and `prefers-reduced-motion` respected.
+- One primary button per view. Everything else is a secondary (outline/ghost/glass) button or a text link.
+- Shadows: none in the member area (`--depth: 0`). The home page may use the soft card shadow and glass panels described in §9.7.
+- No popups (except the member-area "Complete your profile" dialog, §7.3), chat widgets, cookie walls (no tracking cookies are used, so no banner is needed), video or stock "handshake" photos. The only moving content is the home hero (§9.7), which has a pause button and stops under `prefers-reduced-motion`.
+- Cards where a thing is genuinely a card (the member overview, the home "How it works" steps, the privacy promise).
+- Motion: a 150ms fade on hover states, plus the home hero's slow photo cross-fade and globe. `prefers-reduced-motion` is always respected.
 
 ### 9.4 Icons
 
@@ -479,10 +486,19 @@ Light theme only for the MVP. Dark mode is not needed, and dropping it halves th
 
 ### 9.5 Imagery
 
-Use imagery sparingly, at most one photo per page.
+Real Adamawa landscapes only. The home page uses four photos; other pages use at most one.
 
-- **Hero:** no photo. Use a hand-built inline SVG: a faint world outline in `base-300` with thin ochre arcs from Adamawa to a few diaspora cities (London, Houston, Toronto, Dubai, Riyadh, Lagos, Abuja). It's under 8 KB, sharp on every screen, and tells the diaspora story at a glance.
-- **Image band (home) and About header:** real Adamawa landscapes. Good subjects:
+- **Home:**
+
+  | Where | Photo (Wikimedia Commons) | Licence |
+  |---|---|---|
+  | Hero, slide 1 (LCP) | *Mandara Mountains from Yola*, Leigh Bowden | Copyrighted free use |
+  | Hero, slide 2 | *Sukur from Above*, Aminucrus | CC BY-SA 4.0 |
+  | Why it matters | *First Gate viewpoint* (Sukur), Aminucrus | CC BY-SA 4.0 |
+  | Image band | *Benue SE Yola* | Public domain |
+
+  Files live in `public/images/home/` as `{name}-{width}.avif|webp` and are rendered by `<x-photo>`. Credits are in the footer credits line on the home page.
+- **About header:** good subjects:
   - the Sukur terraces (UNESCO World Heritage Site, Madagali LGA)
   - the Mandara Mountains
   - the Benue River and the Jimeta bridge at Yola
@@ -492,14 +508,26 @@ Use imagery sparingly, at most one photo per page.
   2. Wikimedia Commons images with a compatible licence. Credit each in the footer credits line.
   3. Avoid generic stock. It can't show Adamawa, and visitors notice.
 - **Avoid:** politicians, officials, party events or rallies. Keep it non-partisan.
-- **Treatment:** natural colour, slightly warm, no heavy overlays. Text never sits on a busy photo.
-- **Delivery:** AVIF with a WebP fallback via `<picture>`. Widths 640/1024/1600 with `srcset`. Hero-band max about 180 KB at 1600w. Always set `width`/`height` (no layout shift). `loading="lazy"` and `decoding="async"` below the fold.
+- **Treatment:** natural colour, slightly warm (a light grade is baked in at export). Text over a photo sits on open sky or on a glass panel, with a soft green-black gradient scrim behind it for contrast.
+- **Delivery:** AVIF with a WebP fallback via `<picture>`. Widths 640/1024/1600 (2400 for full-bleed photos) with `srcset`. Hero photo max about 110 KB AVIF at 1600w. Always set `width`/`height` (no layout shift). `loading="lazy"` and `decoding="async"` below the fold.
 - **OG image:** one 1200×630 branded card (logo, tagline, arcs motif) for social sharing.
 
 ### 9.6 Logo
 
 A **wordmark**: "GSPN" in Fraunces 500, Mandara Green, with a small ochre arc rising over the "P". The arc echoes the hero motif and suggests a journey and connection. Under it, at small size: "Global Scholars & Professionals Network".
 Deliver SVG (full and mark-only), a 512px PNG, a favicon set (SVG favicon plus 180px apple-touch-icon), and a one-colour white version for the dark footer. LycanForge designs it on Day 1 and Musa approves it.
+
+### 9.7 Home page design language
+
+The home page borrows from calm, photo-led landing pages: big landscape, few words, soft glass and pill shapes. The brand colours and fonts stay as in §9.1–9.2.
+
+- **Pill buttons:** `btn btn-pill` (48px) and `btn btn-pill-sm` (40px), fully rounded. Primary on photos: ochre-300 on green-900 text; on light sections: `btn-primary`. Secondary: `glass` on photos.
+- **Glass panels:** `.glass` (white 12%, 18px blur, hairline white border) and `.glass-deep` (green-black 40%) for anything that sits on a photo: badge, picker card, stats strip, captions.
+- **Soft cards:** `.card-soft` (28px radius, hairline border, very soft green shadow) on light sections; `.chip` for sector pills.
+- **Rounded photo panels:** 32–40px radius, inset 12–24px from the viewport edge (image band, closing call to action).
+- **Header:** `tone="overlay"` floats transparently over the hero: wordmark left, links centred, Sign in (glass) and Register (white) pills right.
+- **Hero globe** (`resources/js/globe.js`, `<x-home.globe>`): an orthographic **d3-geo** projection drawn on `<canvas>`. Land is a field of dots that fade towards the rim; ochre threads arc above the surface from diaspora cities to a pulsing Yola, with lights travelling home. It spins slowly, turns by drag/flick (with inertia) or arrow keys, and turns to the visitor's country when one is picked. It loads as a separate chunk when the browser is idle; a still SVG globe (`globe-poster.svg`) shows first and is all a visitor without JavaScript sees. With `prefers-reduced-motion` it does not spin, and it pauses when off-screen. Data generation: `docs/map-generation.md`.
+- **Hero photos:** two photos cross-fade every 9 seconds with a slow drift (CSS only), with a pause button.
 
 ---
 
@@ -528,10 +556,10 @@ Measured on a mid-range Android phone over throttled 4G (Lighthouse mobile):
 | LCP | < 2.0 s |
 | CLS | < 0.05 |
 | INP | < 200 ms |
-| JS on Home / About / Privacy | **0 KB** of framework JS (plain Blade). Livewire loads only on /register, /contact and /account |
+| JS on Home / About / Privacy | **0 KB** of framework JS (plain Blade). Home loads ~2 KB of its own JS plus the globe chunk (~23 KB gzipped, d3-geo + land dots) when idle. Livewire loads only on /register, /contact and /account |
 | CSS (gzipped) | < 35 KB |
 | Fonts | 2 woff2 files, preloaded, < 120 KB total |
-| Total page weight, Home | < 400 KB |
+| Total page weight, Home | < 400 KB above the fold (hero photo, globe, fonts, CSS); < 650 KB after scrolling through every lazy photo |
 
 How:
 - Public content pages don't load Livewire. Livewire injects its script only on pages that render a component, so keep Home, About and Privacy component-free.
@@ -632,7 +660,7 @@ Start Tue 1 Dec. Each day ends with a deploy to production (behind a "coming soo
 **Day 2 (Wed 2 Dec): data and public pages**
 - [ ] Migrations, models, enums, seeders (LGAs, sectors with icons, contribution types, Super Admin)
 - [ ] Layouts, `<x-seo>`, header and footer
-- [ ] Home (all 9 sections, hero SVG), About, Privacy (draft), Contact (with enquiries)
+- [ ] Home (all 9 sections, photo hero with globe), About, Privacy (draft), Contact (with enquiries)
 - [ ] Sitemap, robots, OG image
 
 **Day 3 (Thu 3 Dec): registration and auth**
@@ -685,7 +713,8 @@ Start Tue 1 Dec. Each day ends with a deploy to production (behind a "coming soo
 ## 14. Acceptance criteria
 
 **Phase 1**
-- A visitor can register on a phone in under 3 minutes, receive a verification email, and land in their account.
+- A visitor can register on a phone in about a minute (account and background only) and land in their account; with verification on, they first confirm their email.
+- A new member is prompted to complete their profile, can save after any onboarding step, sign out, and resume at the first unfinished step.
 - A member can complete every profile section, see the completeness score update, toggle privacy settings (logged in `consents`), download their data, and request deletion.
 - No phone number or email address appears on any public page or in any public HTML source.
 - An admin cannot reach `/admin` without an email OTP. A member cannot reach `/admin` at all.
