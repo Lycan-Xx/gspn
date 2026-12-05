@@ -213,15 +213,15 @@
         text-shadow: 0 1px 18px rgb(6 33 30 / 0.45);
     }
 
-    /* Hero: two photos cross-fading with a slow drift */
+    /* Hero: two photos with a slow drift. The first stays opaque and the second fades in and out
+       over it, so the dark background never shows through mid-fade. */
     .hero-slide {
         @apply absolute inset-0;
-        opacity: 0;
-        animation: gspn-slide 18s infinite;
     }
 
-    .hero-slide:first-child {
-        opacity: 1;
+    .hero-slide + .hero-slide {
+        opacity: 0;
+        animation: gspn-slide 18s infinite;
     }
 
     .hero-slide img {

@@ -8,7 +8,7 @@
  * - prefers-reduced-motion: no spin, no travelling lights; it only redraws when the visitor turns it.
  * - Paused while off-screen or in a background tab.
  */
-import { geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath, geoRotation } from 'd3-geo';
+import { geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath } from 'd3-geo';
 import dots from '../data/globe-dots.json';
 
 const YOLA = [12.4954, 9.2035];
@@ -24,6 +24,27 @@ const COLORS = {
     label: '255, 255, 255',
 };
 
+const RAD = Math.PI / 180;
+const DOT_BANDS = 6; // dots are filled in a few depth bands rather than one by one
+
+// Land dots as unit vectors, worked out once: [cos φ cos λ, cos φ sin λ, sin φ]
+const DOT_COUNT = dots.length / 2;
+const DOT_A = new Float32Array(DOT_COUNT);
+const DOT_B = new Float32Array(DOT_COUNT);
+const DOT_Z = new Float32Array(DOT_COUNT);
+for (let i = 0; i < DOT_COUNT; i++) {
+    const lambda = (dots[i * 2] / 10) * RAD;
+    const phi = (dots[i * 2 + 1] / 10) * RAD;
+    DOT_A[i] = Math.cos(phi) * Math.cos(lambda);
+    DOT_B[i] = Math.cos(phi) * Math.sin(lambda);
+    DOT_Z[i] = Math.sin(phi);
+}
+
+// The same turn as d3's geoRotation([λ, φ]), as plain sines and cosines (no allocation per point)
+function turn([lambda, phi]) {
+    return { cl: Math.cos(lambda * RAD), sl: Math.sin(lambda * RAD), cp: Math.cos(phi * RAD), sp: Math.sin(phi * RAD) };
+}
+
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const wrap = (deg) => ((((deg + 180) % 360) + 360) % 360) - 180;
@@ -33,6 +54,7 @@ export function createGlobe(canvas, { points, ambient, labelled, reducedMotion }
     const projection = geoOrthographic().clipAngle(90).precision(0.6);
     const path = geoPath(projection, ctx);
     const graticule = geoGraticule10();
+    const backdrop = document.createElement('canvas'); // halo, ocean and rim: redrawn only on resize
 
     let width = 0;
     let dpr = 1;
@@ -64,13 +86,48 @@ export function createGlobe(canvas, { points, ambient, labelled, reducedMotion }
         canvas.height = Math.round(width * dpr);
         radius = width * 0.42;
         projection.scale(radius * dpr).translate([(width / 2) * dpr, (width / 2) * dpr]);
+        paintBackdrop();
         draw(performance.now());
     }
 
-    // Rotated position of a [lon, lat] as a unit vector seen from the viewer: x right, y up, z towards us
-    function toView(lonLat, rotate) {
-        const [lambda, phi] = rotate(lonLat).map((d) => (d * Math.PI) / 180);
-        return [Math.cos(phi) * Math.sin(lambda), Math.sin(phi), Math.cos(phi) * Math.cos(lambda)];
+    // A unit vector [a, b, z] after the turn m, seen from the viewer: x right, y up, z towards us
+    function view(a, b, z, m) {
+        const x = a * m.cl - b * m.sl;
+        return [b * m.cl + a * m.sl, z * m.cp + x * m.sp, x * m.cp - z * m.sp];
+    }
+
+    function toView([lon, lat], m) {
+        const phi = lat * RAD;
+        const lambda = lon * RAD;
+        return view(Math.cos(phi) * Math.cos(lambda), Math.cos(phi) * Math.sin(lambda), Math.sin(phi), m);
+    }
+
+    function paintBackdrop() {
+        const size = Math.round(width * dpr);
+        const c = size / 2;
+        const r = radius * dpr;
+        backdrop.width = size;
+        backdrop.height = size;
+        const g = backdrop.getContext('2d');
+
+        // Atmosphere
+        const halo = g.createRadialGradient(c, c, r * 0.92, c, c, r * 1.2);
+        halo.addColorStop(0, 'rgba(169, 206, 198, 0.45)');
+        halo.addColorStop(1, 'rgba(169, 206, 198, 0)');
+        g.fillStyle = halo;
+        g.beginPath();
+        g.arc(c, c, r * 1.2, 0, Math.PI * 2);
+        g.fill();
+
+        // Ocean, lit from the top left
+        const ocean = g.createRadialGradient(c - r * 0.35, c - r * 0.4, r * 0.1, c, c, r);
+        ocean.addColorStop(0, COLORS.oceanLight);
+        ocean.addColorStop(0.6, COLORS.ocean);
+        ocean.addColorStop(1, COLORS.oceanDeep);
+        g.fillStyle = ocean;
+        g.beginPath();
+        g.arc(c, c, r, 0, Math.PI * 2);
+        g.fill();
     }
 
     function screen(v, lift = 0) {
@@ -80,7 +137,7 @@ export function createGlobe(canvas, { points, ambient, labelled, reducedMotion }
     }
 
     // A thread lifted above the surface; segments hidden behind the globe are skipped
-    function strokeArc(from, to, rotate, progress, style) {
+    function strokeArc(from, to, m, progress, style) {
         const interpolate = geoInterpolate(from, to);
         const distance = geoDistance(from, to);
         const height = Math.min(0.08 + distance * 0.12, 0.36);
@@ -92,7 +149,7 @@ export function createGlobe(canvas, { points, ambient, labelled, reducedMotion }
         for (let i = 0; i <= end; i++) {
             const t = i / steps;
             const lift = height * Math.sin(Math.PI * t);
-            const v = toView(interpolate(t), rotate);
+            const v = toView(interpolate(t), m);
             const hidden = v[2] < 0 && Math.hypot(v[0], v[1]) * (1 + lift) < 1;
             if (hidden) {
                 pen = false;
@@ -110,9 +167,9 @@ export function createGlobe(canvas, { points, ambient, labelled, reducedMotion }
         return { interpolate, height };
     }
 
-    function travellingLight(arc, t, rotate) {
+    function travellingLight(arc, t, m) {
         const lift = arc.height * Math.sin(Math.PI * t);
-        const v = toView(arc.interpolate(t), rotate);
+        const v = toView(arc.interpolate(t), m);
         if (v[2] < 0 && Math.hypot(v[0], v[1]) * (1 + lift) < 1) return;
         const [x, y] = screen(v, lift);
         const glow = ctx.createRadialGradient(x, y, 0, x, y, 7 * dpr);
@@ -124,8 +181,8 @@ export function createGlobe(canvas, { points, ambient, labelled, reducedMotion }
         ctx.fill();
     }
 
-    function marker(lonLat, rotate, { size, color, label, bold = false }) {
-        const v = toView(lonLat, rotate);
+    function marker(lonLat, m, { size, color, label, bold = false }) {
+        const v = toView(lonLat, m);
         if (v[2] <= 0.02) return;
         const [x, y] = screen(v);
         ctx.globalAlpha = clamp(v[2] * 2, 0, 1);
@@ -155,28 +212,11 @@ export function createGlobe(canvas, { points, ambient, labelled, reducedMotion }
         const size = width * dpr;
         const c = size / 2;
         const r = radius * dpr;
-        const rotate = geoRotation(rotation);
+        const m = turn(rotation);
         projection.rotate(rotation);
         ctx.clearRect(0, 0, size, size);
 
-        // Atmosphere
-        const halo = ctx.createRadialGradient(c, c, r * 0.92, c, c, r * 1.2);
-        halo.addColorStop(0, 'rgba(169, 206, 198, 0.45)');
-        halo.addColorStop(1, 'rgba(169, 206, 198, 0)');
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(c, c, r * 1.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Ocean, lit from the top left
-        const ocean = ctx.createRadialGradient(c - r * 0.35, c - r * 0.4, r * 0.1, c, c, r);
-        ocean.addColorStop(0, COLORS.oceanLight);
-        ocean.addColorStop(0.6, COLORS.ocean);
-        ocean.addColorStop(1, COLORS.oceanDeep);
-        ctx.fillStyle = ocean;
-        ctx.beginPath();
-        path({ type: 'Sphere' });
-        ctx.fill();
+        ctx.drawImage(backdrop, 0, 0);
 
         ctx.beginPath();
         path(graticule);
@@ -186,15 +226,21 @@ export function createGlobe(canvas, { points, ambient, labelled, reducedMotion }
 
         // Land dots, fading towards the edge so the globe reads as round
         const dot = Math.max(1.1, width / 340) * dpr;
-        ctx.fillStyle = `rgb(${COLORS.land})`;
-        for (let i = 0; i < dots.length; i += 2) {
-            const v = toView([dots[i] / 10, dots[i + 1] / 10], rotate);
-            if (v[2] <= 0) continue;
-            ctx.globalAlpha = 0.18 + 0.72 * v[2];
-            const [x, y] = screen(v);
-            const s = dot * (0.55 + 0.45 * v[2]);
-            ctx.fillRect(x - s / 2, y - s / 2, s, s);
+        const bands = Array.from({ length: DOT_BANDS }, () => new Path2D());
+        for (let i = 0; i < DOT_COUNT; i++) {
+            const x = DOT_A[i] * m.cl - DOT_B[i] * m.sl;
+            const depth = x * m.cp - DOT_Z[i] * m.sp;
+            if (depth <= 0) continue;
+            const sx = c + (DOT_B[i] * m.cl + DOT_A[i] * m.sl) * r;
+            const sy = c - (DOT_Z[i] * m.cp + x * m.sp) * r;
+            const s = dot * (0.55 + 0.45 * depth);
+            bands[Math.min(DOT_BANDS - 1, (depth * DOT_BANDS) | 0)].rect(sx - s / 2, sy - s / 2, s, s);
         }
+        ctx.fillStyle = `rgb(${COLORS.land})`;
+        bands.forEach((band, i) => {
+            ctx.globalAlpha = 0.18 + (0.72 * (i + 0.5)) / DOT_BANDS;
+            ctx.fill(band);
+        });
         ctx.globalAlpha = 1;
 
         // Rim light
@@ -212,15 +258,15 @@ export function createGlobe(canvas, { points, ambient, labelled, reducedMotion }
         for (const thread of threads) {
             const progress = calm ? 1 : clamp((elapsed - thread.delay) / 1400, 0, 1);
             if (progress <= 0) continue;
-            const arc = strokeArc(thread.place, YOLA, rotate, ease(progress), {
+            const arc = strokeArc(thread.place, YOLA, m, ease(progress), {
                 color: `rgba(${COLORS.thread}, ${ambientAlpha})`,
                 width: 1.4,
             });
             if (!calm && !focused && progress === 1) {
                 const t = ((elapsed / 3200 + thread.phase) % 1);
-                travellingLight(arc, t, rotate);
+                travellingLight(arc, t, m);
             }
-            marker(thread.place, rotate, {
+            marker(thread.place, m, {
                 size: 2.6,
                 color: `rgba(255, 255, 255, ${focused ? 0.4 : 0.9})`,
                 label: focused ? null : thread.label,
@@ -230,16 +276,16 @@ export function createGlobe(canvas, { points, ambient, labelled, reducedMotion }
         // The visitor's country
         if (focused) {
             const progress = calm ? 1 : clamp((now - focused.startedAt) / focused.duration, 0, 1);
-            const arc = strokeArc(focused.place, YOLA, rotate, ease(progress), {
+            const arc = strokeArc(focused.place, YOLA, m, ease(progress), {
                 color: `rgba(${COLORS.thread}, 1)`,
                 width: 3,
             });
-            if (!calm && progress === 1) travellingLight(arc, ((now - focused.startedAt - focused.duration) / 2600) % 1, rotate);
-            marker(focused.place, rotate, { size: 4.5, color: '#fbfaf7', label: focused.label, bold: true });
+            if (!calm && progress === 1) travellingLight(arc, ((now - focused.startedAt - focused.duration) / 2600) % 1, m);
+            marker(focused.place, m, { size: 4.5, color: '#fbfaf7', label: focused.label, bold: true });
         }
 
         // Yola, with a slow pulse
-        const yola = toView(YOLA, rotate);
+        const yola = toView(YOLA, m);
         if (yola[2] > 0) {
             const [x, y] = screen(yola);
             if (!calm) {
@@ -251,7 +297,7 @@ export function createGlobe(canvas, { points, ambient, labelled, reducedMotion }
                 ctx.stroke();
             }
         }
-        marker(YOLA, rotate, { size: 4.5, color: `rgb(${COLORS.thread})`, label: 'Yola', bold: true });
+        marker(YOLA, m, { size: 4.5, color: `rgb(${COLORS.thread})`, label: 'Yola', bold: true });
 
         if (!ready) {
             ready = true;
