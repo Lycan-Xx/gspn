@@ -98,6 +98,33 @@ class MemberProfileFactory extends Factory
         ]);
     }
 
+    /**
+     * A member straight after registration: account and background only, nothing from onboarding yet.
+     */
+    public function justRegistered(): static
+    {
+        return $this->state(fn () => [
+            'phone' => null,
+            'preferred_contact' => 'email',
+            'gender' => null,
+            'hometown' => null,
+            'city' => null,
+            'is_returnee' => false,
+            'highest_qualification' => null,
+            'experience_band' => null,
+            'job_title' => null,
+            'employer' => null,
+            'bio' => null,
+            'career_summary' => null,
+            'linkedin_url' => null,
+            'skills' => null,
+            'availability' => null,
+            'verification_status' => VerificationStatus::Unverified,
+            'contactable_by_gspn' => false,
+            'newsletter_opt_in' => false,
+        ]);
+    }
+
     private function weightedCountry(): string
     {
         $roll = fake()->numberBetween(1, array_sum(self::COUNTRIES));

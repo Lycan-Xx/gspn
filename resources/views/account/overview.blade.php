@@ -18,6 +18,39 @@
         </div>
     @endif
 
+    @if (session('onboarding.saved'))
+        <div class="mb-8 flex items-start gap-3 rounded-box border border-green-200 bg-green-50 p-5 text-green-800" role="status">
+            <x-lucide-check class="mt-0.5 size-5 shrink-0" stroke-width="2" />
+            <p class="text-[15px]">Saved. Carry on whenever you like: we’ll keep your place.</p>
+        </div>
+    @endif
+
+    {{-- Onboarding: until every step is done --}}
+    @if ($onboardingStep)
+        <div class="mb-10 flex flex-col gap-6 rounded-[1.75rem] bg-green-700 p-6 text-white md:flex-row md:items-center md:justify-between md:p-8">
+            <div class="flex items-start gap-4">
+                <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/10 text-ochre-300">
+                    <x-lucide-list-checks class="size-6" stroke-width="1.5" />
+                </span>
+                <div>
+                    <h2 class="font-sans text-lg font-semibold tracking-normal text-white">Complete your profile</h2>
+                    <p class="mt-1 text-[15px] text-green-100/85">
+                        {{ $onboardingDone }} of {{ count($onboardingSteps) }} steps done. Next: {{ $onboardingSteps[$onboardingStep]['title'] }}.
+                    </p>
+                    <div class="mt-3 flex gap-1.5" aria-hidden="true">
+                        @foreach ($onboardingSteps as $key => $item)
+                            <span @class(['h-1.5 w-8 rounded-full', 'bg-ochre-300' => $loop->index < $onboardingDone, 'bg-white/20' => $loop->index >= $onboardingDone])></span>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            <a href="{{ route('account.onboarding') }}" class="btn btn-pill shrink-0 bg-base-100 text-green-800 hover:bg-green-50">
+                {{ $onboardingDone ? 'Continue' : 'Start' }}
+                <x-lucide-arrow-right class="size-4" stroke-width="2" />
+            </a>
+        </div>
+    @endif
+
     <div class="grid gap-6 md:grid-cols-[auto_1fr] md:gap-10">
         {{-- Completeness --}}
         <div class="flex items-center gap-6 rounded-box border border-base-300 bg-base-100 p-6 md:flex-col md:items-start md:p-8">
@@ -79,11 +112,11 @@
             </div>
             <div>
                 <dt class="text-sm text-muted">From</dt>
-                <dd class="mt-1.5">{{ $profile->hometown }}, {{ $profile->lga?->name }} LGA</dd>
+                <dd class="mt-1.5">{{ $profile->hometown ? $profile->hometown.', ' : '' }}{{ $profile->lga?->name }} LGA</dd>
             </div>
             <div>
                 <dt class="text-sm text-muted">Lives in</dt>
-                <dd class="mt-1.5">{{ $profile->city }}, {{ $country }}</dd>
+                <dd class="mt-1.5">{{ $profile->city ? $profile->city.', ' : '' }}{{ $country }}</dd>
             </div>
             <div>
                 <dt class="text-sm text-muted">GSPN may contact you</dt>
@@ -95,4 +128,39 @@
             </div>
         </dl>
     </section>
+
+    {{-- Opens once per sign-in until the basics are in (see AccountController::overview) --}}
+    @if ($promptOnboarding)
+        <dialog id="onboarding-prompt" class="modal modal-bottom sm:modal-middle" aria-labelledby="onboarding-prompt-title">
+            <div class="modal-box rounded-t-[1.75rem] p-7 sm:rounded-[1.75rem] sm:p-9">
+                <span class="flex size-12 items-center justify-center rounded-full bg-green-50 text-primary">
+                    <x-lucide-sparkles class="size-6" stroke-width="1.5" />
+                </span>
+                <h2 id="onboarding-prompt-title" class="mt-5 text-2xl md:text-[1.75rem]">Let’s complete your profile</h2>
+                <p class="mt-3 text-[15px] text-muted">
+                    You’re in. A few short steps let GSPN find you when your expertise is needed.
+                    Each one saves as you go, so you can stop and come back any time.
+                </p>
+                <ol class="mt-6 grid gap-2.5 text-[15px] sm:grid-cols-2">
+                    @foreach ($onboardingSteps as $key => $item)
+                        <li class="flex items-center gap-2.5">
+                            <x-dynamic-component :component="'lucide-'.$item['icon']" class="size-4 shrink-0 text-accent" stroke-width="1.75" />
+                            {{ $item['title'] }}
+                        </li>
+                    @endforeach
+                </ol>
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a href="{{ route('account.onboarding') }}" class="btn btn-primary btn-pill">
+                        Start now
+                        <x-lucide-arrow-right class="size-4" stroke-width="2" />
+                    </a>
+                    <form method="dialog">
+                        <button type="submit" class="btn btn-pill bg-base-200 hover:bg-base-300">Later</button>
+                    </form>
+                </div>
+            </div>
+            <form method="dialog" class="modal-backdrop"><button type="submit">Close</button></form>
+        </dialog>
+        <script>document.getElementById('onboarding-prompt').showModal();</script>
+    @endif
 </x-layouts.account>

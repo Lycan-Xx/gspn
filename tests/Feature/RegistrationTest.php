@@ -5,8 +5,8 @@ namespace Tests\Feature;
 use App\Enums\ConsentType;
 use App\Livewire\RegisterForm;
 use App\Models\Lga;
-use App\Models\Sector;
 use App\Models\User;
+use App\Notifications\WelcomeNotification;
 use Database\Seeders\ContributionTypeSeeder;
 use Database\Seeders\LgaSeeder;
 use Database\Seeders\SectorSeeder;
@@ -32,28 +32,14 @@ class RegistrationTest extends TestCase
      */
     private function validInput(array $overrides = []): array
     {
-        [$primary, $second] = Sector::orderBy('sort')->take(2)->pluck('id')->all();
-
         return array_merge([
             'name' => 'Aisha Hamman',
             'email' => 'Aisha.Hamman@Example.com',
             'password' => 'a-long-password-123',
             'password_confirmation' => 'a-long-password-123',
-            'phone_country' => 'GB',
-            'phone' => '07700 900123',
-            'preferred_contact' => 'whatsapp',
             'lga_id' => (string) Lga::where('name', 'Mubi North')->value('id'),
-            'hometown' => 'Mubi',
             'country_code' => 'GB',
-            'city' => 'Leeds',
-            'is_returnee' => false,
-            'primary_sector_id' => (string) $primary,
-            'second_sector_id' => (string) $second,
-            'highest_qualification' => 'masters',
-            'experience_band' => '6_10',
             'consent_data_processing' => true,
-            'consent_contact' => true,
-            'consent_newsletter' => false,
         ], $overrides);
     }
 
@@ -67,12 +53,18 @@ class RegistrationTest extends TestCase
         return $component;
     }
 
-    public function test_register_page_renders(): void
+    public function test_register_page_renders_with_only_account_and_background(): void
     {
-        $this->get('/register')->assertOk()->assertSeeLivewire(RegisterForm::class)->assertSee('Create my profile');
+        $this->get('/register')
+            ->assertOk()
+            ->assertSeeLivewire(RegisterForm::class)
+            ->assertSee('Create my account')
+            ->assertSee('Your background')
+            ->assertDontSee('Phone number')
+            ->assertDontSee('Highest qualification');
     }
 
-    public function test_a_professional_can_register(): void
+    public function test_a_professional_can_register_with_account_and_background_only(): void
     {
         Notification::fake();
 
@@ -87,18 +79,38 @@ class RegistrationTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $this->assertTrue($user->isMember());
         $this->assertNull($user->email_verified_at);
-        $this->assertSame('+447700900123', $profile->phone);
         $this->assertSame('GB', $profile->country_code);
-        $this->assertSame(2, $profile->sectors()->count());
-        $this->assertTrue((bool) $profile->sectors()->wherePivot('is_primary', true)->exists());
-        $this->assertTrue($profile->contactable_by_gspn);
-        $this->assertFalse($profile->newsletter_opt_in);
-        $this->assertSame(40, $profile->completeness);
+        $this->assertSame('Mubi North', $profile->lga->name);
+        $this->assertNull($profile->phone);
+        $this->assertNull($profile->city);
+        $this->assertSame(0, $profile->sectors()->count());
+        $this->assertFalse($profile->contactable_by_gspn);
+        $this->assertSame(0, $profile->completeness);
 
-        $this->assertSame(3, $user->consents()->count());
+        // Only the data-processing consent is given at registration; the others come in onboarding
+        $this->assertSame(1, $user->consents()->count());
         $this->assertTrue($user->consents()->where('type', ConsentType::DataProcessing->value)->value('granted'));
 
         Notification::assertSentTo($user, VerifyEmail::class);
+        Notification::assertNotSentTo($user, WelcomeNotification::class);
+    }
+
+    public function test_with_verification_switched_off_members_go_straight_to_their_account(): void
+    {
+        config(['gspn.require_email_verification' => false]);
+        Notification::fake();
+
+        $this->fillForm($this->validInput())
+            ->call('register')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('account.overview'));
+
+        $user = User::where('email', 'aisha.hamman@example.com')->firstOrFail();
+
+        Notification::assertNotSentTo($user, VerifyEmail::class);
+        Notification::assertSentTo($user, WelcomeNotification::class);
+
+        $this->get('/account')->assertOk()->assertSee('Let’s complete your profile', false);
     }
 
     public function test_data_processing_consent_is_required(): void
@@ -123,23 +135,8 @@ class RegistrationTest extends TestCase
     {
         $this->fillForm(['consent_data_processing' => true])
             ->call('register')
-            ->assertHasErrors(['name', 'email', 'password', 'phone', 'lga_id', 'hometown', 'country_code', 'city',
-                'primary_sector_id', 'highest_qualification', 'experience_band']);
-    }
-
-    public function test_sectors_must_be_different(): void
-    {
-        $input = $this->validInput();
-        $input['second_sector_id'] = $input['primary_sector_id'];
-
-        $this->fillForm($input)->call('register')->assertHasErrors(['second_sector_id']);
-    }
-
-    public function test_invalid_phone_numbers_are_rejected(): void
-    {
-        $this->fillForm($this->validInput(['phone' => '12']))
-            ->call('register')
-            ->assertHasErrors(['phone']);
+            ->assertHasErrors(['name', 'email', 'password', 'lga_id', 'country_code'])
+            ->assertHasNoErrors(['phone', 'city', 'primary_sector_id']);
     }
 
     public function test_honeypot_blocks_bots(): void

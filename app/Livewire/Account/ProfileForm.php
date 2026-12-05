@@ -21,6 +21,7 @@ use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
 /**
@@ -68,7 +69,7 @@ class ProfileForm extends Component
 
     public string $career_summary = '';
 
-    /** @var \Livewire\Features\SupportFileUploads\TemporaryUploadedFile|null */
+    /** @var TemporaryUploadedFile|null */
     public $photo = null;
 
     public bool $saved = false;
@@ -193,7 +194,7 @@ class ProfileForm extends Component
                 'career_summary' => trim($data['career_summary']) ?: null,
             ])->save();
 
-            $this->syncSectors($profile, $data);
+            $profile->syncSectors([$data['primary_sector_id'], $data['second_sector_id'] ?? null, $data['third_sector_id'] ?? null]);
             $profile->refreshCompleteness();
         });
 
@@ -208,24 +209,6 @@ class ProfileForm extends Component
         PhotoProcessor::delete($profile->photo_path);
         $profile->update(['photo_path' => null]);
         $profile->refreshCompleteness();
-    }
-
-    /**
-     * Keep existing specialisations when sectors are re-saved.
-     *
-     * @param  array<string, mixed>  $data
-     */
-    private function syncSectors(MemberProfile $profile, array $data): void
-    {
-        $existing = $profile->sectors()->pluck('member_sector.specialisation', 'sectors.id');
-        $ids = array_values(array_unique(array_filter(array_map('intval', [
-            $data['primary_sector_id'], $data['second_sector_id'] ?? null, $data['third_sector_id'] ?? null,
-        ]))));
-
-        $profile->sectors()->sync(collect($ids)->mapWithKeys(fn ($id, $i) => [$id => [
-            'is_primary' => $i === 0,
-            'specialisation' => $existing[$id] ?? null,
-        ]])->all());
     }
 
     #[Computed]

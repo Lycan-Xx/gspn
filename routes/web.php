@@ -49,6 +49,7 @@ Route::middleware(['auth', 'verified', 'member'])
     ->controller(AccountController::class)
     ->group(function () {
         Route::get('/', 'overview')->name('overview');
+        Route::get('/onboarding', 'onboarding')->name('onboarding');
         Route::get('/profile', 'profile')->name('profile');
         Route::get('/expertise', 'expertise')->name('expertise');
         Route::get('/contribute', 'contribute')->name('contribute');

@@ -148,6 +148,23 @@ class MemberProfile extends Model
     }
 
     /**
+     * Set the member's sectors (up to three, the first is their main one), keeping any
+     * specialisations already written against sectors that stay.
+     *
+     * @param  list<int|string|null>  $ids
+     */
+    public function syncSectors(array $ids): void
+    {
+        $existing = $this->sectors()->pluck('member_sector.specialisation', 'sectors.id');
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+
+        $this->sectors()->sync(collect($ids)->mapWithKeys(fn ($id, $i) => [$id => [
+            'is_primary' => $i === 0,
+            'specialisation' => $existing[$id] ?? null,
+        ]])->all());
+    }
+
+    /**
      * @param  Builder<MemberProfile>  $query
      */
     public function scopeVerified(Builder $query): void
@@ -156,14 +173,30 @@ class MemberProfile extends Model
     }
 
     /**
-     * Members who have a verified email and an active account.
+     * Members with an active account (and a confirmed email, while verification is switched on).
      *
      * @param  Builder<MemberProfile>  $query
      */
     public function scopeActiveMembers(Builder $query): void
     {
         $query->whereHas('user', fn (Builder $q) => $q
-            ->whereNotNull('email_verified_at')
+            ->when(config('gspn.require_email_verification'), fn (Builder $q) => $q->whereNotNull('email_verified_at'))
             ->where('status', 'active'));
+    }
+
+    /**
+     * Members who haven't yet given the basics admins search by (see App\Support\Onboarding).
+     *
+     * @param  Builder<MemberProfile>  $query
+     */
+    public function scopeOnboardingIncomplete(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q
+            ->whereNull('phone')
+            ->orWhereNull('hometown')
+            ->orWhereNull('city')
+            ->orWhereNull('highest_qualification')
+            ->orWhereNull('experience_band')
+            ->orWhereDoesntHave('sectors'));
     }
 }

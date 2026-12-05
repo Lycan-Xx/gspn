@@ -30,6 +30,8 @@ class ListMembers extends ListRecords
                 ->modifyQueryUsing(fn (Builder $query) => $query->whereNotNull('deletion_requested_at'))
                 ->badge(fn () => MemberProfile::whereNotNull('deletion_requested_at')->count() ?: null)
                 ->badgeColor('danger'),
+            'onboarding' => Tab::make('Still onboarding')
+                ->modifyQueryUsing(fn (Builder $query) => $query->onboardingIncomplete()),
             'duplicates' => Tab::make('Possible duplicates')
                 ->modifyQueryUsing(fn (Builder $query) => $query->whereIn('phone', self::duplicatePhones())),
         ];
@@ -43,6 +45,7 @@ class ListMembers extends ListRecords
     {
         return DB::table('member_profiles')
             ->select('phone')
+            ->whereNotNull('phone')
             ->groupBy('phone')
             ->havingRaw('count(*) > 1');
     }

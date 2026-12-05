@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\Countries;
+use App\Support\Onboarding;
 use App\Support\ProfileCompleteness;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -17,13 +18,30 @@ class AccountController extends Controller
     public function overview(Request $request): View
     {
         $profile = $request->user()->memberProfile()->with(['sectors', 'lga'])->firstOrFail();
+        $onboardingStep = Onboarding::nextStep($profile);
+
+        // "Complete your profile" opens as a dialog once per sign-in until the basics are in;
+        // signing out ends the session, so it opens again next time.
+        $promptOnboarding = ! Onboarding::hasBasics($profile) && ! $request->session()->has('onboarding.prompted');
+        if ($promptOnboarding) {
+            $request->session()->put('onboarding.prompted', true);
+        }
 
         return view('account.overview', [
             'user' => $request->user(),
             'profile' => $profile,
             'nextSteps' => ProfileCompleteness::nextSteps($profile, 3),
             'country' => Countries::name($profile->country_code),
+            'onboardingStep' => $onboardingStep,
+            'onboardingSteps' => Onboarding::STEPS,
+            'onboardingDone' => count(array_filter(Onboarding::progress($profile))),
+            'promptOnboarding' => $promptOnboarding,
         ]);
+    }
+
+    public function onboarding(): View
+    {
+        return view('account.onboarding');
     }
 
     public function profile(): View
