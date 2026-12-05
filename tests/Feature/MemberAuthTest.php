@@ -68,6 +68,17 @@ class MemberAuthTest extends TestCase
         $this->actingAs($profile->user)->get(route('verification.notice'))->assertOk()->assertSee('Check your inbox');
     }
 
+    public function test_with_verification_switched_off_unverified_members_get_straight_in(): void
+    {
+        config(['gspn.require_email_verification' => false]);
+
+        $profile = MemberProfile::factory()->create();
+        $profile->user->update(['email_verified_at' => null]);
+
+        $this->actingAs($profile->user)->get('/account')->assertOk();
+        $this->actingAs($profile->user)->get(route('verification.notice'))->assertRedirect('/account');
+    }
+
     public function test_guests_are_sent_to_sign_in(): void
     {
         $this->get('/account')->assertRedirect('/login');

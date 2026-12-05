@@ -64,9 +64,18 @@ class SecuritySettings extends Component
         }
 
         $user->forceFill(['email' => $this->email, 'email_verified_at' => null])->save();
-        $user->sendEmailVerificationNotification();
 
-        $this->redirect(route('verification.notice'));
+        // While verification is switched off (gspn.require_email_verification) the new address
+        // is used straight away and no confirmation email is sent.
+        if (config('gspn.require_email_verification')) {
+            $user->sendEmailVerificationNotification();
+            $this->redirect(route('verification.notice'));
+
+            return;
+        }
+
+        $this->reset('email_password');
+        $this->status = 'email-updated';
     }
 
     public function render(): View

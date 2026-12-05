@@ -41,6 +41,26 @@ class User extends Authenticatable implements FilamentUser, HasEmailAuthenticati
     }
 
     /**
+     * While email verification is switched off (config gspn.require_email_verification), every
+     * account counts as verified, so the `verified` middleware lets people straight in.
+     * The real email_verified_at value is left untouched, so admins still see who confirmed.
+     */
+    public function hasVerifiedEmail(): bool
+    {
+        return ! config('gspn.require_email_verification') || parent::hasVerifiedEmail();
+    }
+
+    /**
+     * No confirmation emails are sent while verification is switched off.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        if (config('gspn.require_email_verification')) {
+            parent::sendEmailVerificationNotification();
+        }
+    }
+
+    /**
      * Only active admins and super admins may use the Filament panel.
      */
     public function canAccessPanel(Panel $panel): bool

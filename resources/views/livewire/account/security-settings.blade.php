@@ -15,13 +15,17 @@
 
     <form wire:submit="updateEmail" class="space-y-5" novalidate>
         <h2 class="font-display mb-2 text-2xl">Change email</h2>
-        <p class="mb-6 text-[15px] text-muted">We’ll send a confirmation link to the new address.</p>
+        @if (config('gspn.require_email_verification'))
+            <p class="mb-6 text-[15px] text-muted">We’ll send a confirmation link to the new address.</p>
+        @else
+            <p class="mb-6 text-[15px] text-muted">You’ll sign in with the new address from now on.</p>
+        @endif
         <x-field label="Email" for="email" error="email">
             <input id="email" type="email" wire:model="email" autocomplete="email" @class(['input w-full', 'input-error' => $errors->has('email')])>
         </x-field>
         <x-field label="Current password" for="email_password" error="email_password">
             <input id="email_password" type="password" wire:model="email_password" autocomplete="current-password" @class(['input w-full', 'input-error' => $errors->has('email_password')])>
         </x-field>
-        <x-save-bar target="updateEmail" label="Change email" />
+        <x-save-bar :saved="$status === 'email-updated'" target="updateEmail" label="Change email" />
     </form>
 </div>

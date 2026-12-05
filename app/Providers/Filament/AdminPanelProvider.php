@@ -30,10 +30,14 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->passwordReset()
             ->profile(isSimple: false)
-            // Every admin must use a one-time email code at sign-in (spec §8)
-            ->multiFactorAuthentication([
-                EmailAuthentication::make()->codeExpiryMinutes(10),
-            ], isRequired: true)
+            // Every admin must use a one-time email code at sign-in (spec §8), except while
+            // email verification is switched off for testing and launch (gspn.require_email_verification)
+            ->multiFactorAuthentication(
+                fn () => config('gspn.require_email_verification')
+                    ? [EmailAuthentication::make()->codeExpiryMinutes(10)]
+                    : [],
+                isRequired: fn (): bool => (bool) config('gspn.require_email_verification'),
+            )
             ->brandName('GSPN Admin')
             ->brandLogo(fn () => asset('images/brand/gspn-wordmark.svg'))
             ->brandLogoHeight('2rem')

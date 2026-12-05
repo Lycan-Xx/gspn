@@ -57,6 +57,19 @@ class AdminPanelTest extends TestCase
         $this->admin = User::factory()->admin()->create();
     }
 
+    public function test_admin_email_code_follows_the_verification_switch(): void
+    {
+        $panel = Filament::getPanel('admin');
+
+        config(['gspn.require_email_verification' => true]);
+        $this->assertTrue($panel->isMultiFactorAuthenticationRequired());
+        $this->assertNotEmpty($panel->getMultiFactorAuthenticationProviders());
+
+        config(['gspn.require_email_verification' => false]);
+        $this->assertFalse($panel->isMultiFactorAuthenticationRequired());
+        $this->assertSame([], $panel->getMultiFactorAuthenticationProviders());
+    }
+
     public function test_members_cannot_open_the_admin_panel(): void
     {
         $member = MemberProfile::factory()->create()->user;

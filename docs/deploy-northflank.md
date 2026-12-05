@@ -113,7 +113,12 @@ GSPN_SUPER_ADMIN_NAME="Mohammad Bello"
 GSPN_SUPER_ADMIN_EMAIL=msbello514@gmail.com
 GSPN_SUPER_ADMIN_PASSWORD=CHOOSE_A_STRONG_PASSWORD
 GSPN_POLICY_VERSION=2026-12-01
+GSPN_REQUIRE_EMAIL_VERIFICATION=false
 ```
+
+`GSPN_REQUIRE_EMAIL_VERIFICATION=false` lets members sign up and sign in without confirming their
+email, and lets admins into `/admin` without the email one-time code. Keep it off while testing
+(mail goes to the log here anyway) and set it to `true` after the production launch.
 
 On a fresh setup, `APP_URL` is only known after the service exists (step 5): set it then.
 
