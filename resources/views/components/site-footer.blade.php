@@ -5,7 +5,7 @@
             <div class="max-w-sm">
                 <x-logo variant="white" class="w-44" />
                 <p class="mt-5 text-[15px] leading-relaxed text-neutral-content/70">
-                    A home for Adamawa’s expertise, wherever it lives. Connecting minds, expertise and opportunities.
+                    Connecting minds, expertise and opportunities, at home and around the world.
                 </p>
             </div>
 

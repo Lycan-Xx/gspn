@@ -6,9 +6,9 @@
         <div class="container-page">
             <div class="measure">
                 <p class="eyebrow">About GSPN</p>
-                <h1 class="mt-5 text-[2.5rem] leading-[1.1] md:text-[3.5rem]">A home for Adamawa’s talent, wherever it lives.</h1>
+                <h1 class="mt-5 text-[2.5rem] leading-[1.1] md:text-[3.5rem]">The Global Scholars &amp; Professionals Network</h1>
                 <p class="mt-6 text-lg text-muted md:text-xl">
-                    The Global Scholars &amp; Professionals Network identifies, documents and connects Adamawa indigenes living outside
+                    GSPN identifies, documents and connects Adamawa indigenes living outside
                     the state, in other parts of Nigeria and abroad, together with those who studied abroad and have returned home.
                 </p>
             </div>

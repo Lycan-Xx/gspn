@@ -1,6 +1,6 @@
 <x-layouts.public
     header-tone="overlay"
-    description="GSPN is a network of Adamawa indigenes across Nigeria and the world. Register your expertise so Adamawa can find its own experts before it looks elsewhere."
+    description="GSPN is a global network of scholars and professionals of Adamawa origin. Register your expertise so home can find its own experts before it looks elsewhere."
 >
     <x-slot:head>
         <script type="application/ld+json">
@@ -53,15 +53,15 @@
                         @if ($stats)
                             <span>{{ number_format($stats['members']) }} professionals in {{ $stats['countries'] }} countries.<span class="hidden sm:inline"> Join them.</span></span>
                         @else
-                            For Adamawa indigenes in Nigeria and around the world
+                            For professionals of Adamawa origin, at home and abroad
                         @endif
                     </p>
 
                     <h1 class="text-on-photo mt-5 text-balance text-[2.6rem] font-normal leading-[1.04] text-white md:text-[3.4rem] xl:text-[3.75rem]">
-                        Adamawa’s expertise, wherever it lives.
+                        {{ config('gspn.tagline') }}.
                     </h1>
                     <p class="text-on-photo measure mt-4 text-lg text-white/85">
-                        GSPN is a register of Adamawa indigenes working across Nigeria and the world, so that home can find its own experts first.
+                        A global network of scholars and professionals of Adamawa origin, putting their expertise within reach of the opportunities that need it.
                     </p>
                 </div>
 
@@ -113,12 +113,11 @@
                         </dl>
                     </section>
                 @else
-                    <ul class="glass-deep grid grid-cols-2 gap-x-10 gap-y-3 rounded-[1.75rem] px-6 py-4 md:flex md:gap-14 md:rounded-full md:px-10">
+                    <ul class="glass-deep grid grid-cols-3 gap-x-8 gap-y-3 rounded-[1.75rem] px-6 py-4 md:flex md:gap-14 md:rounded-full md:px-10">
                         @foreach ([
                             ['value' => '21', 'label' => 'LGAs of origin'],
                             ['value' => $sectors->count() ?: '17', 'label' => 'Sectors'],
                             ['value' => '1 min', 'label' => 'To register'],
-                            ['value' => '1', 'label' => 'UNESCO site, Sukur'],
                         ] as $fact)
                             <li class="flex flex-col md:items-center">
                                 <span class="font-display text-3xl leading-tight text-white">{{ $fact['value'] }}</span>

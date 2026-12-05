@@ -224,9 +224,10 @@ Laravel defaults: `jobs`, `job_batches`, `failed_jobs`, `cache`, `sessions` (dat
 **Home (`/`)** is one scroll, in this order:
 
 1. **Hero.** Full-bleed Adamawa landscapes that slowly cross-fade (Mandara Mountains from Yola, then Sukur), with a pause button. Over them: a pill badge, the serif headline, one supporting sentence, and an interactive **3D globe** (§9.7) with ochre threads from diaspora cities to Yola. A glass card asks "Where do you live now?": picking a country turns the globe to that thread and shows the true distance, and the primary pill button "Register your profile" carries the country to `/register`. Secondary pill: "How it works". The first photo is the LCP image (AVIF, `fetchpriority="high"`).
-   - Suggested headline: **"Adamawa's expertise, wherever it lives."**
-   - Supporting line: "GSPN connects Adamawa indigenes across Nigeria and the world with opportunities to contribute to home."
-2. **Numbers strip.** A glass strip along the bottom of the hero: professionals · countries · sectors · LGAs represented, from cached live counts (10 minutes). **Live counts stay hidden until at least 25 members**, because small numbers undersell the network; until then the strip shows fixed facts (21 LGAs, the number of sectors, 1 minute to register, 1 UNESCO site).
+   - Headline: the tagline, **"Connecting Minds, Expertise and Opportunities."** (client direction, December 2026: lead with the network, not the state; "Adamawa" stays out of the headline and the name).
+   - Supporting line: "A global network of scholars and professionals of Adamawa origin, putting their expertise within reach of the opportunities that need it."
+   - Who can join is unchanged: Adamawa indigenes, at home and abroad. The body copy and forms (LGA of origin) still say so.
+2. **Numbers strip.** A glass strip along the bottom of the hero: professionals · countries · sectors · LGAs represented, from cached live counts (10 minutes). **Live counts stay hidden until at least 25 members**, because small numbers undersell the network; until then the strip shows fixed facts (21 LGAs, the number of sectors, 1 minute to register).
 3. **Why it matters.** 2–3 sentences: the state should be able to find its own experts before outsourcing.
 4. **How it works.** Three steps with Lucide icons: Register (about a minute) → Complete your profile (guided, at your own pace) → Get called when your expertise is needed.
 5. **Sectors.** Quiet grid of the 17 sectors (icon and name, no cards, just space).

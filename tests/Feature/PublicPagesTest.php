@@ -28,7 +28,7 @@ class PublicPagesTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Adamawa’s expertise, wherever it lives.', false)
+            ->assertSee('Connecting Minds, Expertise and Opportunities.')
             ->assertSee('Register your profile')
             ->assertSee('Medicine and Healthcare')
             ->assertSee('Mentorship and coaching')
