@@ -31,6 +31,6 @@
         {{ $slot }}
     </main>
 
-    <x-site-footer />
+    <x-site-footer :credits="$credits ?? null" />
 </body>
 </html>

@@ -1,3 +1,4 @@
+@props(['credits' => null])
 <footer class="bg-neutral text-neutral-content">
     <div class="container-page py-14 md:py-20">
         <div class="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
@@ -21,5 +22,10 @@
             <p>© {{ now()->year }} Global Scholars &amp; Professionals Network</p>
             <p>Your contact details are never made public.</p>
         </div>
+
+        @if (filled($credits))
+            {{-- Photo credits (spec §9.5) --}}
+            <p class="mt-4 text-xs leading-relaxed text-neutral-content/45 [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-neutral-content/80">{{ $credits }}</p>
+        @endif
     </div>
 </footer>

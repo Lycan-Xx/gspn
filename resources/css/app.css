@@ -177,95 +177,177 @@
         @apply text-primary underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:decoration-primary;
     }
 
-    /* Home hero map (resources/views/components/home/distance-map.blade.php) */
-    .distance-map__frame {
-        mask-image: radial-gradient(circle closest-side, #000 84%, transparent 100%);
+    /* ---------------------------------------------------------------------
+     * Home design system (spec §9.7): full-bleed Adamawa landscapes, glass
+     * panels, pill buttons and the interactive globe.
+     * ------------------------------------------------------------------- */
+
+    /* Frosted glass over a photo */
+    .glass {
+        background: rgb(255 255 255 / 0.12);
+        border: 1px solid rgb(255 255 255 / 0.22);
+        box-shadow:
+            0 12px 40px -16px rgb(6 33 30 / 0.55),
+            inset 0 1px 0 rgb(255 255 255 / 0.18);
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
     }
 
-    .distance-map__thread {
-        fill: none;
-        stroke: var(--color-ochre-300);
-        stroke-width: 1.8;
-        stroke-linecap: round;
-        stroke-opacity: 0.8;
-        stroke-dasharray: 1;
-        stroke-dashoffset: 1;
-        animation: gspn-draw 1.5s cubic-bezier(0.33, 0, 0.15, 1) var(--d, 0s) forwards;
+    .glass-deep {
+        background: rgb(6 33 30 / 0.4);
+        border: 1px solid rgb(255 255 255 / 0.16);
+        backdrop-filter: blur(20px) saturate(140%);
+        -webkit-backdrop-filter: blur(20px) saturate(140%);
     }
 
-    .distance-map__place {
-        fill: var(--color-base-100);
+    /* Soft cards on the light sections */
+    .card-soft {
+        @apply rounded-[1.75rem] border border-base-300/70 bg-base-100 shadow-[0_1px_0_rgb(255_255_255/0.8)_inset,0_18px_40px_-28px_rgb(12_62_56/0.35)];
+    }
+
+    .chip {
+        @apply inline-flex items-center gap-2.5 rounded-full border border-base-300/80 bg-base-100 px-4 py-2 text-[15px] leading-snug;
+    }
+
+    .text-on-photo {
+        text-shadow: 0 1px 18px rgb(6 33 30 / 0.45);
+    }
+
+    /* Hero: two photos cross-fading with a slow drift */
+    .hero-slide {
+        @apply absolute inset-0;
         opacity: 0;
-        animation: gspn-fade 0.5s ease-out var(--d, 0s) forwards;
+        animation: gspn-slide 18s infinite;
     }
 
-    .distance-map__label {
+    .hero-slide:first-child {
+        opacity: 1;
+    }
+
+    .hero-slide img {
+        @apply size-full object-cover;
+        animation: gspn-drift 18s ease-in-out infinite;
+    }
+
+    .hero-slide:nth-child(2),
+    .hero-slide:nth-child(2) img,
+    .hero-caption:nth-child(2) {
+        animation-delay: -9s;
+    }
+
+    .hero-caption {
+        @apply col-start-1 row-start-1;
         opacity: 0;
-        animation: gspn-fade 0.8s ease-out 1.5s forwards;
+        animation: gspn-slide 18s infinite;
     }
 
-    .distance-map__halo {
-        fill: var(--color-ochre-300);
-        fill-opacity: 0.16;
+    .hero-caption:first-child {
+        opacity: 1;
     }
 
-    .distance-map__ambient {
-        transition: opacity 0.5s ease;
+    .is-paused .hero-slide,
+    .is-paused .hero-slide img,
+    .is-paused .hero-caption {
+        animation-play-state: paused;
     }
 
-    .distance-map.is-picking .distance-map__ambient {
-        opacity: 0.22;
+    .hero-scrim {
+        background:
+            linear-gradient(to bottom, rgb(6 33 30 / 0.5), transparent 28%),
+            linear-gradient(to top, rgb(6 33 30 / 0.85), rgb(6 33 30 / 0.25) 45%, transparent 70%);
     }
 
-    .distance-map__active {
-        fill: none;
-        stroke: var(--color-ochre-300);
-        stroke-width: 3.5;
-        stroke-linecap: round;
-        stroke-dasharray: 1;
-        stroke-dashoffset: 1;
+    @media (min-width: 64rem) {
+        .hero-scrim {
+            background:
+                linear-gradient(to bottom, rgb(6 33 30 / 0.45), transparent 28%),
+                linear-gradient(to right, rgb(6 33 30 / 0.55), rgb(6 33 30 / 0.15) 55%, transparent 75%),
+                linear-gradient(to top, rgb(6 33 30 / 0.75), transparent 40%);
+        }
     }
 
-    .distance-map__picked {
-        fill: var(--color-base-100);
-        stroke: var(--color-ochre-300);
-        stroke-width: 3;
+    /* Globe: the still SVG fades out once the canvas has drawn */
+    .globe__canvas {
+        cursor: grab;
+        touch-action: pan-y;
+        opacity: 0;
+        transition: opacity 0.6s ease;
+        border-radius: 9999px;
     }
 
-    .distance-map__picked-label {
-        fill: var(--color-base-100);
-        font-family: var(--font-sans);
-        font-weight: 600;
-        paint-order: stroke;
-        stroke: var(--color-green-700);
-        stroke-width: 6px;
-        stroke-linejoin: round;
+    .globe__canvas.is-dragging {
+        cursor: grabbing;
     }
 
-    .distance-map__pulse {
-        fill: #fff4df;
-        filter: drop-shadow(0 0 6px rgb(223 170 85 / 0.9));
+    .globe__canvas:focus-visible {
+        outline-color: var(--color-ochre-300);
+    }
+
+    .globe__poster {
+        transition: opacity 0.6s ease;
+    }
+
+    .globe.is-ready .globe__canvas {
+        opacity: 1;
+    }
+
+    .globe.is-ready .globe__poster {
+        opacity: 0;
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .distance-map__thread,
-        .distance-map__place,
-        .distance-map__label {
-            animation: none;
-            opacity: 1;
-            stroke-dashoffset: 0;
+        .hero-slide,
+        .hero-slide img,
+        .hero-caption {
+            animation: none !important;
         }
     }
 }
 
-@keyframes gspn-draw {
-    to {
-        stroke-dashoffset: 0;
-    }
+/* Pill buttons: use with daisyUI's .btn, e.g. class="btn btn-pill bg-base-100 text-primary" */
+@utility btn-pill {
+    height: 3rem;
+    padding-inline: 1.75rem;
+    border-width: 0;
+    border-radius: 9999px;
+    font-size: 1rem;
+    font-weight: 500;
+    box-shadow: none;
 }
 
-@keyframes gspn-fade {
-    to {
+@utility btn-pill-sm {
+    height: 2.5rem;
+    padding-inline: 1.25rem;
+    border-width: 0;
+    border-radius: 9999px;
+    font-size: 15px;
+    font-weight: 500;
+    box-shadow: none;
+}
+
+@keyframes gspn-slide {
+    0%,
+    44% {
+        opacity: 1;
+    }
+    50%,
+    94% {
+        opacity: 0;
+    }
+    100% {
         opacity: 1;
     }
 }
+
+@keyframes gspn-drift {
+    0% {
+        transform: scale(1.02);
+    }
+    50% {
+        transform: scale(1.1) translate3d(-1%, -0.5%, 0);
+    }
+    100% {
+        transform: scale(1.02);
+    }
+}
+
