@@ -1,5 +1,5 @@
 <x-layouts.public title="Sign in" noindex>
-    <x-auth-card title="Welcome back" subtitle="Sign in to update your GSPN profile.">
+    <x-auth-card title="Welcome back" subtitle="Sign in to update your profile on the Global Scholars &amp; Professionals Network.">
         @if (session('status'))
             <div class="mb-6 rounded-box border border-green-200 bg-green-50 p-4 text-[15px] text-green-800" role="status">{{ session('status') }}</div>
         @endif
@@ -28,7 +28,7 @@
         </form>
 
         <p class="mt-8 text-[15px] text-muted">
-            New to GSPN? <a href="{{ route('register') }}" class="link-quiet">Register your profile</a>
+            New to the network? <a href="{{ route('register') }}" class="link-quiet">Register your profile</a>
         </p>
     </x-auth-card>
 </x-layouts.public>

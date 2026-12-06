@@ -12,7 +12,7 @@
         </div>
         <div>
             <p class="font-medium">Profile photo <span class="font-normal text-hint">(optional)</span></p>
-            <p class="mt-1 text-[13px] text-muted">JPG, PNG or WebP, up to 4 MB. Only GSPN administrators see it.</p>
+            <p class="mt-1 text-[13px] text-muted">JPG, PNG or WebP, up to 4 MB. Only the network’s administrators see it.</p>
             <div class="mt-3 flex flex-wrap items-center gap-4">
                 <label class="btn btn-sm h-9 border-base-300 bg-base-100 font-normal">
                     <x-lucide-upload class="size-4" stroke-width="1.75" /> Choose photo

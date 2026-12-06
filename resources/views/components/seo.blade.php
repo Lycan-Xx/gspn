@@ -8,8 +8,8 @@
 
 @php
     $siteName = config('gspn.name');
-    $fullTitle = $title ? $title.' · GSPN' : 'GSPN · '.config('gspn.tagline');
-    $description ??= 'GSPN connects Adamawa indigenes across Nigeria and the world with opportunities to contribute their expertise to home.';
+    $fullTitle = $title ? $title.' · '.$siteName : $siteName.' · '.config('gspn.tagline');
+    $description ??= 'The Global Scholars & Professionals Network connects professionals of Adamawa origin, at home and abroad, with opportunities to contribute their expertise.';
     $canonical = url()->current();
     $image = $image ? url($image) : asset('images/og-default.png');
 @endphp

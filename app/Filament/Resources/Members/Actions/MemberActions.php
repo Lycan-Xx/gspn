@@ -93,9 +93,9 @@ final class MemberActions
             ->disabled(fn (MemberProfile $record) => ! $record->contactable_by_gspn || $record->deletion_requested_at !== null)
             ->tooltip(fn (MemberProfile $record) => $record->contactable_by_gspn
                 ? null
-                : 'This member hasn’t agreed to be contacted by GSPN.')
+                : 'This member hasn’t agreed to be contacted by the network.')
             ->modalHeading(fn (MemberProfile $record) => 'Email '.$record->user->name)
-            ->modalDescription('Sent from the GSPN address. Replies go to the GSPN admin inbox.')
+            ->modalDescription('Sent from the network’s address. Replies go to the admin inbox.')
             ->modalSubmitActionLabel('Send email')
             ->schema([
                 TextInput::make('subject')->required()->maxLength(150),

@@ -28,7 +28,7 @@ class AdminInvitationNotification extends Notification implements ShouldQueue
         $resetUrl = Filament::getPanel('admin')->getRequestPasswordResetUrl() ?? url('/admin/login');
 
         return (new MailMessage)
-            ->subject('You’ve been made a GSPN administrator')
+            ->subject('You’ve been made an administrator of the Global Scholars & Professionals Network')
             ->greeting('Hello '.strtok((string) $notifiable->name, ' ').',')
             ->line('You’ve been given administrator access to the Global Scholars & Professionals Network.')
             ->line('To get started, choose a password using your email address ('.$notifiable->email.'). Each time you sign in, we’ll also email you a one-time code.')

@@ -3,14 +3,14 @@
     <div class="container-page py-14 md:py-20">
         <div class="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
             <div class="max-w-sm">
-                <x-logo variant="white" class="w-44" />
+                <x-brand tone="light" size="lg" />
                 <p class="mt-5 text-[15px] leading-relaxed text-neutral-content/70">
                     Connecting minds, expertise and opportunities, at home and around the world.
                 </p>
             </div>
 
             <nav class="grid grid-cols-2 gap-x-14 gap-y-3 text-[15px]" aria-label="Footer">
-                <a href="{{ route('about') }}" class="text-neutral-content/80 hover:text-neutral-content">About GSPN</a>
+                <a href="{{ route('about') }}" class="text-neutral-content/80 hover:text-neutral-content">About the network</a>
                 <a href="{{ url('/register') }}" class="text-neutral-content/80 hover:text-neutral-content">Register</a>
                 <a href="{{ route('privacy') }}" class="text-neutral-content/80 hover:text-neutral-content">Privacy</a>
                 <a href="{{ url('/login') }}" class="text-neutral-content/80 hover:text-neutral-content">Sign in</a>

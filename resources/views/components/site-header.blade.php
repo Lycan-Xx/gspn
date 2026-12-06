@@ -13,12 +13,8 @@
     'absolute inset-x-0 top-0 text-white' => $overlay,
 ])>
     <div class="container-page flex h-18 items-center justify-between gap-6 md:grid md:h-22 md:grid-cols-[1fr_auto_1fr]">
-        <a href="{{ route('home') }}" class="flex shrink-0 items-center justify-self-start" aria-label="GSPN home">
-            @if ($onColour)
-                <img src="{{ asset('images/brand/gspn-wordmark-light.svg') }}" alt="GSPN" width="112" height="54" class="h-auto w-24 md:w-28">
-            @else
-                <x-logo class="w-24 md:w-28" />
-            @endif
+        <a href="{{ route('home') }}" class="flex shrink-0 items-center justify-self-start">
+            <x-brand :tone="$onColour ? 'light' : 'default'" />
         </a>
 
         <nav class="hidden items-center gap-9 text-[15px] md:flex" aria-label="Main">

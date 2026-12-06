@@ -12,7 +12,7 @@
         <div class="container-page grid gap-14 md:grid-cols-[1fr_1.2fr] md:gap-20">
             <div>
                 <p class="eyebrow">Contact</p>
-                <h1 class="mt-5 text-[2.5rem] leading-[1.1] md:text-[3.25rem]">Talk to GSPN</h1>
+                <h1 class="mt-5 text-[2.5rem] leading-[1.1] md:text-[3.25rem]">Talk to us</h1>
                 <p class="mt-6 text-lg text-muted">
                     Questions about the network, a project that needs expertise, or a request about your data. Send us a message and we’ll reply by email.
                 </p>

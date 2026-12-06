@@ -4,14 +4,14 @@
         <div class="divide-y divide-base-300 rounded-box border border-base-300">
             <label class="flex cursor-pointer items-start justify-between gap-6 px-5 py-5">
                 <span>
-                    <span class="block font-medium">GSPN may contact me about opportunities</span>
+                    <span class="block font-medium">The network may contact me about opportunities</span>
                     <span class="mt-1 block text-[14px] text-muted">Administrators can email or call you when your expertise matches a need.</span>
                 </span>
                 <input type="checkbox" wire:model="contactable_by_gspn" class="toggle toggle-primary mt-1" @disabled($deletionRequestedAt)>
             </label>
             <label class="flex cursor-pointer items-start justify-between gap-6 px-5 py-5">
                 <span>
-                    <span class="block font-medium">Send me GSPN updates</span>
+                    <span class="block font-medium">Send me updates from the network</span>
                     <span class="mt-1 block text-[14px] text-muted">Occasional news about the network. Every email has an unsubscribe link.</span>
                 </span>
                 <input type="checkbox" wire:model="newsletter_opt_in" class="toggle toggle-primary mt-1" @disabled($deletionRequestedAt)>
@@ -19,7 +19,7 @@
             <label class="flex cursor-pointer items-start justify-between gap-6 px-5 py-5">
                 <span>
                     <span class="block font-medium">Share my profile with approved partner organisations</span>
-                    <span class="mt-1 block text-[14px] text-muted">Not in use yet. If GSPN later lets approved institutions search the network, only members who turn this on will be included.</span>
+                    <span class="mt-1 block text-[14px] text-muted">Not in use yet. If the network later lets approved institutions search the network, only members who turn this on will be included.</span>
                 </span>
                 <input type="checkbox" wire:model="share_with_partners" class="toggle toggle-primary mt-1" @disabled($deletionRequestedAt)>
             </label>
@@ -31,7 +31,7 @@
 
     <section>
         <h2 class="font-display text-2xl">Your data</h2>
-        <p class="mt-3 text-muted">Download everything GSPN holds about you as a JSON file.</p>
+        <p class="mt-3 text-muted">Download everything we hold about you as a JSON file.</p>
         <a href="{{ route('account.data') }}" class="btn mt-5 h-10 border-base-300 bg-base-100 font-normal">
             <x-lucide-download class="size-4" stroke-width="1.75" /> Download my data
         </a>
@@ -66,7 +66,7 @@
                 This withdraws all your consents immediately and asks an administrator to delete your profile, uploads and contact records within 30 days.
             </p>
             <button type="button" wire:click="requestDeletion"
-                wire:confirm="This withdraws your consent and asks GSPN to delete your account. Continue?"
+                wire:confirm="This withdraws your consent and asks us to delete your account. Continue?"
                 class="btn btn-outline btn-error mt-5 h-10">
                 Request deletion
             </button>

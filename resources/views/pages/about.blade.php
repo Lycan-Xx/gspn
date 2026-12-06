@@ -1,14 +1,14 @@
 <x-layouts.public
     title="About"
-    description="Why the Global Scholars & Professionals Network exists, who it serves, how professionals take part, and how GSPN protects members’ data."
+    description="Why the Global Scholars & Professionals Network exists, who it serves, how professionals take part, and how it protects members’ data."
 >
     <section class="section pt-12 md:pt-20">
         <div class="container-page">
             <div class="measure">
-                <p class="eyebrow">About GSPN</p>
+                <p class="eyebrow">About us</p>
                 <h1 class="mt-5 text-[2.5rem] leading-[1.1] md:text-[3.5rem]">The Global Scholars &amp; Professionals Network</h1>
                 <p class="mt-6 text-lg text-muted md:text-xl">
-                    GSPN identifies, documents and connects Adamawa indigenes living outside
+                    The network identifies, documents and connects Adamawa indigenes living outside
                     the state, in other parts of Nigeria and abroad, together with those who studied abroad and have returned home.
                 </p>
             </div>
@@ -18,13 +18,13 @@
     <section class="section bg-base-200">
         <div class="container-page grid gap-14 md:grid-cols-2 md:gap-20">
             <div>
-                <h2 class="text-2xl md:text-3xl">Why GSPN was established</h2>
+                <h2 class="text-2xl md:text-3xl">Why the network was established</h2>
                 <p class="mt-5 text-muted">
                     Adamawa has produced doctors, engineers, scientists, academics, lawyers, entrepreneurs and public servants who now
                     work across the world. Too often, when the state needs that kind of expertise, it has no simple way to find them.
                 </p>
                 <p class="mt-4 text-muted">
-                    GSPN changes that. It builds a reliable record of Adamawa’s human capital, so that development projects can look
+                    The network changes that. It builds a reliable record of Adamawa’s human capital, so that development projects can look
                     inward first, to people who know and care about home.
                 </p>
             </div>
@@ -56,7 +56,7 @@
                 <ol class="mt-6 space-y-5 text-muted">
                     <li><strong class="font-semibold text-base-content">Register.</strong> A short form: who you are, your Adamawa LGA of origin, where you live now and your field.</li>
                     <li><strong class="font-semibold text-base-content">Complete your profile.</strong> Add qualifications, skills, experience and the kinds of contribution you’re open to.</li>
-                    <li><strong class="font-semibold text-base-content">Stay in control.</strong> Choose whether GSPN may contact you, update your details any time, or leave whenever you want.</li>
+                    <li><strong class="font-semibold text-base-content">Stay in control.</strong> Choose whether we may contact you, update your details any time, or leave whenever you want.</li>
                 </ol>
                 <a href="{{ url('/register') }}" class="btn btn-primary mt-8 h-11 px-6">Register your profile</a>
             </div>
@@ -64,11 +64,11 @@
                 <p class="eyebrow">For institutions</p>
                 <h2 class="mt-4 text-2xl md:text-3xl">How expertise is found</h2>
                 <p class="mt-6 text-muted">
-                    When a ministry, agency, institution or development initiative needs a specialist, GSPN’s administrators search the
+                    When a ministry, agency, institution or development initiative needs a specialist, the network’s administrators search the
                     network by sector, country, qualification, experience and availability, and contact suitable members directly.
                 </p>
                 <p class="mt-4 text-muted">
-                    Members are only contacted if they have agreed to be. GSPN facilitates introductions; it doesn’t guarantee
+                    Members are only contacted if they have agreed to be. The network facilitates introductions; it doesn’t guarantee
                     appointments, contracts or engagements.
                 </p>
                 <a href="{{ route('contact') }}" class="link-quiet mt-6 inline-block">Get in touch about a need</a>
@@ -86,7 +86,7 @@
                     <li>We only ask for what we need. No ID numbers, no date of birth, no political information.</li>
                     <li>Phone numbers and email addresses are never shown publicly.</li>
                     <li>You can see, correct, download or delete your data at any time.</li>
-                    <li>GSPN follows the Nigeria Data Protection Act 2023.</li>
+                    <li>The network follows the Nigeria Data Protection Act 2023.</li>
                 </ul>
                 <a href="{{ route('privacy') }}" class="link-quiet mt-6 inline-block">Read the full privacy policy</a>
             </div>

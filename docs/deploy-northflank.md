@@ -85,7 +85,7 @@ Switch the variable editor to **Env** and paste the block below. Generate the ke
 with `php artisan key:generate --show`.
 
 ```dotenv
-APP_NAME=GSPN
+APP_NAME="Global Scholars & Professionals Network"
 APP_ENV=staging
 APP_KEY=base64:PASTE_FROM_KEY_GENERATE
 APP_DEBUG=false
@@ -105,7 +105,7 @@ FILESYSTEM_DISK=local
 GSPN_FILES_DISK=local
 MAIL_MAILER=log
 MAIL_FROM_ADDRESS=hello@example.com
-MAIL_FROM_NAME=GSPN
+MAIL_FROM_NAME="Global Scholars & Professionals Network"
 GSPN_ADMIN_INBOX=msbello514@gmail.com
 GSPN_PRIVACY_EMAIL=msbello514@gmail.com
 GSPN_DATA_CONTROLLER="Global Scholars & Professionals Network"

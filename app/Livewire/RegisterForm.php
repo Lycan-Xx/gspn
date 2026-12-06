@@ -73,7 +73,7 @@ class RegisterForm extends Component
     protected function messages(): array
     {
         return [
-            'email.unique' => 'There’s already a GSPN account with this email. Try signing in instead.',
+            'email.unique' => 'There’s already an account with this email. Try signing in instead.',
             'consent_data_processing.accepted' => 'We need your consent to store your profile. Without it we can’t register you.',
         ];
     }

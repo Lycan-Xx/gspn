@@ -27,7 +27,7 @@ class EnsureMember
             $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors([
-                'email' => 'This account has been suspended. Please contact GSPN if you think this is a mistake.',
+                'email' => 'This account has been suspended. Please contact us if you think this is a mistake.',
             ]);
         }
 

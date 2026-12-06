@@ -14,14 +14,14 @@
                 <p class="eyebrow">Privacy policy</p>
                 <h1 class="mt-5 text-[2.5rem] leading-[1.1] md:text-[3.25rem]">How we look after your data</h1>
                 <p class="mt-6 text-lg text-muted">
-                    This policy explains what personal data the Global Scholars &amp; Professionals Network (GSPN) collects, why, who can see it,
+                    This policy explains what personal data the Global Scholars &amp; Professionals Network collects, why, who can see it,
                     how long we keep it, and the rights you have under the Nigeria Data Protection Act 2023 (NDPA).
                 </p>
 
                 <div class="prose-gspn mt-14 space-y-12">
                     <section>
                         <h2>1. Who is responsible for your data</h2>
-                        <p>The data controller is <strong>{{ $controller }}</strong>, which operates GSPN. For any privacy question or request, contact
+                        <p>The data controller is <strong>{{ $controller }}</strong>, which operates the network. For any privacy question or request, contact
                             <a class="link-quiet" href="mailto:{{ $privacyEmail }}">{{ $privacyEmail }}</a>.</p>
                     </section>
 
@@ -44,7 +44,7 @@
                         <ul>
                             <li>maintain a database of Adamawa professionals and their expertise;</li>
                             <li>find suitable members when a development initiative needs particular expertise, and contact them if they have agreed to be contacted;</li>
-                            <li>send you updates about GSPN if you have opted in;</li>
+                            <li>send you updates about the network if you have opted in;</li>
                             <li>produce anonymous statistics, such as the number of members by country or sector;</li>
                             <li>keep the platform secure and prevent misuse.</li>
                         </ul>
@@ -52,9 +52,9 @@
 
                     <section>
                         <h2>4. Who can see your data</h2>
-                        <p>Only GSPN’s authorised administrators can see member profiles. Your phone number and email address are never shown on any public page.
+                        <p>Only the network’s authorised administrators can see member profiles. Your phone number and email address are never shown on any public page.
                             The public website shows only anonymous, aggregated numbers.</p>
-                        <p>If GSPN later allows approved partner organisations to search the network, they will only see members who have separately agreed to it, and only the details those members chose to share.</p>
+                        <p>If the network later allows approved partner organisations to search the network, they will only see members who have separately agreed to it, and only the details those members chose to share.</p>
                     </section>
 
                     <section>
@@ -101,7 +101,7 @@
 
                     <section>
                         <h2>10. Cookies</h2>
-                        <p>GSPN uses only the cookies needed to keep you signed in and protect forms. We don’t use advertising or tracking cookies.</p>
+                        <p>We use only the cookies needed to keep you signed in and protect forms. We don’t use advertising or tracking cookies.</p>
                     </section>
 
                     <section>

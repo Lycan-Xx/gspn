@@ -6,7 +6,7 @@
     @endphp
 
     <div class="mb-12 max-w-2xl">
-        <p class="eyebrow">Your GSPN profile</p>
+        <p class="eyebrow">Your network profile</p>
         <h1 class="mt-3 text-3xl leading-tight md:text-[2.5rem]">Welcome, {{ $firstName }}.</h1>
         <p class="mt-3 text-muted">Thank you for adding your expertise to the network.</p>
     </div>
@@ -83,7 +83,7 @@
                     @endforeach
                 </ul>
             @else
-                <p class="mt-3 text-muted">Keep your details up to date so GSPN can reach you when your expertise is needed.</p>
+                <p class="mt-3 text-muted">Keep your details up to date so we can reach you when your expertise is needed.</p>
             @endif
         </div>
     </div>
@@ -119,7 +119,7 @@
                 <dd class="mt-1.5">{{ $profile->city ? $profile->city.', ' : '' }}{{ $country }}</dd>
             </div>
             <div>
-                <dt class="text-sm text-muted">GSPN may contact you</dt>
+                <dt class="text-sm text-muted">We may contact you</dt>
                 <dd class="mt-1.5">{{ $profile->contactable_by_gspn ? 'Yes' : 'No' }} · <a href="{{ route('account.privacy') }}" class="link-quiet text-[15px]">Change</a></dd>
             </div>
             <div>
@@ -138,7 +138,7 @@
                 </span>
                 <h2 id="onboarding-prompt-title" class="mt-5 text-2xl md:text-[1.75rem]">Let’s complete your profile</h2>
                 <p class="mt-3 text-[15px] text-muted">
-                    You’re in. A few short steps let GSPN find you when your expertise is needed.
+                    You’re in. A few short steps let the network find you when your expertise is needed.
                     Each one saves as you go, so you can stop and come back any time.
                 </p>
                 <ol class="mt-6 grid gap-2.5 text-[15px] sm:grid-cols-2">

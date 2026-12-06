@@ -1,6 +1,6 @@
 <x-layouts.public
     header-tone="overlay"
-    description="GSPN is a global network of scholars and professionals of Adamawa origin. Register your expertise so home can find its own experts before it looks elsewhere."
+    description="The Global Scholars & Professionals Network brings together scholars and professionals of Adamawa origin worldwide. Register your expertise so home can find its own experts before it looks elsewhere."
 >
     <x-slot:head>
         <script type="application/ld+json">
@@ -17,7 +17,8 @@
                     ],
                     [
                         '@type' => 'WebSite',
-                        'name' => 'GSPN',
+                        'name' => config('gspn.name'),
+                        'alternateName' => 'GSPN',
                         'url' => url('/'),
                     ],
                 ],
@@ -153,7 +154,7 @@
                     it should be able to find its own people first, before it looks elsewhere.
                 </p>
                 <p class="mt-4 text-muted">
-                    GSPN is the place where that expertise is recorded, kept up to date, and called upon when it matters.
+                    The Global Scholars &amp; Professionals Network is the place where that expertise is recorded, kept up to date, and called upon when it matters.
                 </p>
             </div>
 
@@ -186,7 +187,7 @@
                 @foreach ([
                     ['icon' => 'user-plus', 'when' => 'About a minute', 'title' => 'Register', 'text' => 'Your name and email, your LGA of origin, and the country you live in now. That’s all it takes to join.'],
                     ['icon' => 'list-checks', 'when' => 'At your own pace', 'title' => 'Complete your profile', 'text' => 'We walk you through your contact details, work and skills, one short step at a time. Save and come back whenever you like.'],
-                    ['icon' => 'phone-call', 'when' => 'When it matters', 'title' => 'Be called on', 'text' => 'When a project needs your kind of expertise, GSPN contacts you directly. You choose whether to take part.'],
+                    ['icon' => 'phone-call', 'when' => 'When it matters', 'title' => 'Be called on', 'text' => 'When a project needs your kind of expertise, we contact you directly. You choose whether to take part.'],
                 ] as $i => $step)
                     <li class="card-soft p-7 md:p-8">
                         <div class="flex items-center justify-between">
@@ -284,7 +285,7 @@
                 </span>
                 <h2 class="mt-6 text-3xl md:text-[2.5rem]">Your details stay yours.</h2>
                 <p class="mx-auto mt-5 max-w-xl text-muted">
-                    Your phone number and email are never made public. You decide what’s shared and whether GSPN may contact you,
+                    Your phone number and email are never made public. You decide what’s shared and whether we may contact you,
                     and you can download your data or leave at any time.
                 </p>
                 <a href="{{ route('privacy') }}" class="link-quiet mt-6 inline-block">Read our privacy policy</a>

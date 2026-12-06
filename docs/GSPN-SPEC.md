@@ -331,7 +331,7 @@ Protection: Turnstile, honeypot, rate limit 10 per hour per IP.
 
 ### 7.5 Transactional emails [P1]
 
-Sent with the Resend mail driver (`MAIL_MAILER=resend`) from `GSPN <hello@[domain]>`, reply-to the admin inbox. Use one simple branded Markdown mail layout with the logo, plenty of white space and the green button.
+Sent with the Resend mail driver (`MAIL_MAILER=resend`) from `Global Scholars & Professionals Network <hello@[domain]>`, reply-to the admin inbox. Use one simple branded Markdown mail layout with the logo, plenty of white space and the green button.
 
 | Email | Trigger |
 |---|---|
@@ -518,6 +518,8 @@ Real Adamawa landscapes only. The home page uses four photos; other pages use at
 A **wordmark**: "GSPN" in Fraunces 500, Mandara Green, with a small ochre arc rising over the "P". The arc echoes the hero motif and suggests a journey and connection. Under it, at small size: "Global Scholars & Professionals Network".
 Deliver SVG (full and mark-only), a 512px PNG, a favicon set (SVG favicon plus 180px apple-touch-icon), and a one-colour white version for the dark footer. LycanForge designs it on Day 1 and Musa approves it.
 
+**Write the name in full** (client direction, December 2026: "GSPN" on its own is ambiguous). On the site the wordmark always sits in a lockup with "Global Scholars & Professionals Network" set beside it as live Fraunces text on two lines (`<x-brand>`), because the small line inside the full logo is unreadable at header size. Page titles, link previews, the admin panel, email subjects and the mail sender name use the full name. In body copy, use the full name on first mention, then "the network", "we" or "us"; never the bare acronym. "GSPN" survives only in the wordmark, as `alternateName` in the JSON-LD, and in code.
+
 ### 9.7 Home page design language
 
 The home page borrows from calm, photo-led landing pages: big landscape, few words, soft glass and pill shapes. The brand colours and fonts stay as in §9.1–9.2.
@@ -526,7 +528,7 @@ The home page borrows from calm, photo-led landing pages: big landscape, few wor
 - **Glass panels:** `.glass` (white 12%, 18px blur, hairline white border) and `.glass-deep` (green-black 40%) for anything that sits on a photo: badge, picker card, stats strip, captions.
 - **Soft cards:** `.card-soft` (28px radius, hairline border, very soft green shadow) on light sections; `.chip` for sector pills.
 - **Rounded photo panels:** 32–40px radius, inset 12–24px from the viewport edge (image band, closing call to action).
-- **Header:** `tone="overlay"` floats transparently over the hero: wordmark left, links centred, Sign in (glass) and Register (white) pills right.
+- **Header:** `tone="overlay"` floats transparently over the hero: brand lockup (§9.6) left, links centred, Sign in (glass) and Register (white) pills right.
 - **Hero globe** (`resources/js/globe.js`, `<x-home.globe>`): an orthographic **d3-geo** projection drawn on `<canvas>`. Land is a field of dots that fade towards the rim; ochre threads arc above the surface from diaspora cities to a pulsing Yola, with lights travelling home. It spins slowly, turns by drag/flick (with inertia) or arrow keys, and turns to the visitor's country when one is picked. It loads as a separate chunk when the browser is idle; a still SVG globe (`globe-poster.svg`) shows first and is all a visitor without JavaScript sees. With `prefers-reduced-motion` it does not spin, and it pauses when off-screen. Data generation: `docs/map-generation.md`.
 - **Hero photos:** two photos cross-fade every 9 seconds with a slow drift (CSS only), with a pause button.
 

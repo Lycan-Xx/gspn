@@ -22,7 +22,7 @@ final class Onboarding
     public const STEPS = [
         'contact' => [
             'title' => 'How we reach you',
-            'summary' => 'Your phone number and how you’d like GSPN to get in touch.',
+            'summary' => 'Your phone number and how you’d like us to get in touch.',
             'icon' => 'phone',
             'essential' => true,
         ],

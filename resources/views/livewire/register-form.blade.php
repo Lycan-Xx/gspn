@@ -61,12 +61,12 @@
         <label class="flex cursor-pointer items-start gap-3 text-[15px]">
             <input type="checkbox" wire:model="consent_data_processing" class="checkbox checkbox-primary checkbox-sm mt-0.5">
             <span>
-                I agree that GSPN may store and process the information I provide to build the network, as described in the
+                I agree that the Global Scholars &amp; Professionals Network may store and process the information I provide to build the network, as described in the
                 <a href="{{ route('privacy') }}" target="_blank" class="link-quiet">privacy policy</a>. <span class="text-hint">(required)</span>
             </span>
         </label>
         @error('consent_data_processing') <p class="text-sm text-error" role="alert">{{ $message }}</p> @enderror
-        <p class="text-[15px] text-muted">You’ll choose whether GSPN may contact you, and whether you’d like updates, when you complete your profile.</p>
+        <p class="text-[15px] text-muted">You’ll choose whether we may contact you, and whether you’d like updates, when you complete your profile.</p>
     </fieldset>
 
     @if (\App\Rules\Turnstile::enabled())

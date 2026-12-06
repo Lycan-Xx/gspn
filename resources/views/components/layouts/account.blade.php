@@ -17,7 +17,7 @@
     <meta name="theme-color" content="#0F4C45">
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title }} · GSPN</title>
+    <title>{{ $title }} · {{ config('gspn.name') }}</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     @vite(['resources/css/app.css'])
@@ -25,7 +25,7 @@
 <body class="min-h-dvh bg-base-100 pb-20 lg:pb-0">
     <header class="border-b border-base-300/70">
         <div class="container-page flex h-16 items-center justify-between gap-6">
-            <a href="{{ route('home') }}" aria-label="GSPN home"><x-logo class="w-24" /></a>
+            <a href="{{ route('home') }}"><x-brand /></a>
             <div class="flex items-center gap-5 text-[15px]">
                 <span class="hidden text-muted sm:inline">{{ auth()->user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}">

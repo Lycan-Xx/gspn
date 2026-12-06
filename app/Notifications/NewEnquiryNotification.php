@@ -28,7 +28,7 @@ class NewEnquiryNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('New GSPN enquiry: '.$this->enquiry->subject)
+            ->subject('New enquiry: '.$this->enquiry->subject)
             ->replyTo($this->enquiry->email, $this->enquiry->name)
             ->greeting('New enquiry from the website')
             ->line('**From:** '.$this->enquiry->name.' ('.$this->enquiry->email.')')

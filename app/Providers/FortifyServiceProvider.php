@@ -92,7 +92,7 @@ class FortifyServiceProvider extends ServiceProvider
 
             if (! $user->isActive()) {
                 throw ValidationException::withMessages([
-                    Fortify::username() => 'This account has been suspended. Please contact GSPN if you think this is a mistake.',
+                    Fortify::username() => 'This account has been suspended. Please contact us if you think this is a mistake.',
                 ]);
             }
 
@@ -104,11 +104,11 @@ class FortifyServiceProvider extends ServiceProvider
     {
         VerifyEmail::toMailUsing(function (object $notifiable, string $url) {
             return (new MailMessage)
-                ->subject('Confirm your email for GSPN')
+                ->subject('Confirm your email')
                 ->greeting('One quick step.')
-                ->line('Please confirm your email address to activate your GSPN profile.')
+                ->line('Please confirm your email address to activate your profile on the Global Scholars & Professionals Network.')
                 ->action('Confirm my email', $url)
-                ->line('This link expires in 60 minutes. If you didn’t register with GSPN, you can ignore this email.');
+                ->line('This link expires in 60 minutes. If you didn’t register with us, you can ignore this email.');
         });
     }
 }

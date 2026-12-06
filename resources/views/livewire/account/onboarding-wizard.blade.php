@@ -61,7 +61,7 @@
                 </span>
                 <h2 class="mt-6 text-3xl">Your profile is ready.</h2>
                 <p class="mt-4 text-muted">
-                    Thank you. GSPN can now find you when your kind of expertise is needed. Two last touches make a profile stand out:
+                    Thank you. The network can now find you when your kind of expertise is needed. Two last touches make a profile stand out:
                     a photo, and your degrees and certifications.
                 </p>
                 <div class="mt-8 flex flex-wrap justify-center gap-3">
@@ -91,7 +91,7 @@
                                 </div>
                             </x-field>
 
-                            <x-field label="How should GSPN reach you?" for="preferred_contact" error="preferred_contact" class="max-w-xs">
+                            <x-field label="How should we reach you?" for="preferred_contact" error="preferred_contact" class="max-w-xs">
                                 <select id="preferred_contact" wire:model="preferred_contact" class="select w-full">
                                     @foreach ($contactMethods as $value => $label)
                                         <option value="{{ $value }}">{{ $label }}</option>
@@ -102,11 +102,11 @@
                             <div class="space-y-4 pt-3">
                                 <label class="flex cursor-pointer items-start gap-3 text-[15px]">
                                     <input type="checkbox" wire:model="contactable_by_gspn" class="checkbox checkbox-primary checkbox-sm mt-0.5">
-                                    <span>GSPN may contact me about opportunities that match my expertise.</span>
+                                    <span>The network may contact me about opportunities that match my expertise.</span>
                                 </label>
                                 <label class="flex cursor-pointer items-start gap-3 text-[15px]">
                                     <input type="checkbox" wire:model="newsletter_opt_in" class="checkbox checkbox-primary checkbox-sm mt-0.5">
-                                    <span>Send me occasional GSPN updates by email. You can unsubscribe at any time.</span>
+                                    <span>Send me occasional updates from the network by email. You can unsubscribe at any time.</span>
                                 </label>
                             </div>
                             @break

@@ -35,11 +35,11 @@ class MessageFromGspnNotification extends Notification implements ShouldQueue
         }
 
         if ($inbox = config('gspn.admin_inbox')) {
-            $message->replyTo($inbox, 'GSPN');
+            $message->replyTo($inbox, config('gspn.name'));
         }
 
         return $message
-            ->line('Reply to this email to respond to GSPN.')
-            ->salutation('GSPN · Global Scholars & Professionals Network');
+            ->line('Reply to this email to respond to us.')
+            ->salutation(config('gspn.name'));
     }
 }

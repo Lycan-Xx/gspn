@@ -28,15 +28,15 @@ class ProfileReviewedNotification extends Notification implements ShouldQueue
     {
         if ($this->verified) {
             return (new MailMessage)
-                ->subject('Your GSPN profile has been verified')
-                ->line('Good news: a GSPN administrator has checked and verified your profile.')
-                ->line('Verified profiles are the first GSPN looks to when a need arises in your field.')
+                ->subject('Your profile has been verified')
+                ->line('Good news: a network administrator has checked and verified your profile.')
+                ->line('Verified profiles are the first we look to when a need arises in your field.')
                 ->action('View your profile', url('/account'));
         }
 
         $message = (new MailMessage)
-            ->subject('Please update your GSPN profile')
-            ->line('A GSPN administrator reviewed your profile and asked for a correction or more information:');
+            ->subject('Please update your profile')
+            ->line('A network administrator reviewed your profile and asked for a correction or more information:');
 
         if ($this->note) {
             $message->line('“'.$this->note.'”');

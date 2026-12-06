@@ -38,7 +38,7 @@ class AdminPanelProvider extends PanelProvider
                     : [],
                 isRequired: fn (): bool => (bool) config('gspn.require_email_verification'),
             )
-            ->brandName('GSPN Admin')
+            ->brandName(config('gspn.name'))
             ->brandLogo(fn () => asset('images/brand/gspn-wordmark.svg'))
             ->brandLogoHeight('2rem')
             ->favicon(fn () => asset('favicon.svg'))
