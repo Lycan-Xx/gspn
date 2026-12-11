@@ -351,3 +351,19 @@
     }
 }
 
+
+/*
+ * Use the browser's own dropdown list for selects.
+ * daisyUI 5.8 opts selects into Chrome's in-page "customizable select" (appearance: base-select)
+ * on Chrome/Edge 135+ and Android Chrome. That picker opens with no animation, floats over the
+ * page, flips above or below the field and picks an option on press-drag-release, which felt
+ * jumpy (client feedback, Dec 2026), and replaces the phone's full-screen list. With appearance
+ * none, daisyUI still styles the closed field and the browser shows its native list.
+ * Unlayered, so it wins over daisyUI's layered rule.
+ */
+@supports (appearance: base-select) {
+    .select,
+    .select select {
+        appearance: none;
+    }
+}
