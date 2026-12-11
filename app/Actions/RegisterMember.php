@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 class RegisterMember
 {
     /**
-     * @param  array{name: string, email: string, password: string, lga_id: int, country_code: string}  $data
+     * @param  array{name: string, email: string, password: string, lga_id: int, country_code: string, programme_id?: int|null}  $data
      */
     public function handle(array $data): User
     {
@@ -33,7 +33,7 @@ class RegisterMember
                 'status' => AccountStatus::Active,
             ]);
 
-            MemberProfile::create([
+            $profile = MemberProfile::create([
                 'user_id' => $user->id,
                 'lga_id' => $data['lga_id'],
                 'country_code' => $data['country_code'],
@@ -41,6 +41,11 @@ class RegisterMember
                 'newsletter_opt_in' => false,
                 'share_with_partners' => false,
             ]);
+
+            // Joined from a scholarship or event's page: years and university are added on the Expertise page
+            if (! empty($data['programme_id'])) {
+                $profile->programmes()->attach($data['programme_id']);
+            }
 
             // Contact and newsletter choices are made (and logged) in onboarding step 1
             Consent::record($user, ConsentType::DataProcessing, true);

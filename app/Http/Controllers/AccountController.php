@@ -75,7 +75,7 @@ class AccountController extends Controller
     public function downloadData(Request $request): Response
     {
         $user = $request->user();
-        $profile = $user->memberProfile()->with(['lga', 'sectors', 'contributionTypes', 'qualifications'])->firstOrFail();
+        $profile = $user->memberProfile()->with(['lga', 'sectors', 'contributionTypes', 'qualifications', 'programmes'])->firstOrFail();
 
         $data = [
             'exported_at' => now()->toIso8601String(),
@@ -122,6 +122,13 @@ class AccountController extends Controller
                 'title' => $q->title,
                 'institution' => $q->institution,
                 'year' => $q->year,
+            ])->values(),
+            'scholarships_and_programmes' => $profile->programmes->map(fn ($p) => [
+                'name' => $p->name,
+                'start_year' => $p->pivot->start_year,
+                'end_year' => $p->pivot->end_year,
+                'institution' => $p->pivot->institution,
+                'course' => $p->pivot->course,
             ])->values(),
             'privacy' => [
                 'contactable_by_gspn' => $profile->contactable_by_gspn,

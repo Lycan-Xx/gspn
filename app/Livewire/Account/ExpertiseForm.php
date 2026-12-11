@@ -4,20 +4,25 @@ namespace App\Livewire\Account;
 
 use App\Enums\QualificationType;
 use App\Models\MemberProfile;
+use App\Models\Programme;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 /**
- * Qualifications, specialisations, skills, achievements and links (spec §7.3 "Expertise").
+ * Qualifications, scholarships and programmes, specialisations, skills, achievements and links (spec §7.3 "Expertise").
  */
 class ExpertiseForm extends Component
 {
     /** @var list<array{type: string, title: string, institution: string, year: string}> */
     public array $qualifications = [];
+
+    /** @var list<array{programme_id: string, start_year: string, end_year: string, institution: string, course: string}> */
+    public array $programmes = [];
 
     /** @var array<int, string> sector id => specialisation */
     public array $specialisations = [];
@@ -46,6 +51,14 @@ class ExpertiseForm extends Component
             'title' => $q->title,
             'institution' => (string) $q->institution,
             'year' => (string) ($q->year ?? ''),
+        ])->values()->all();
+
+        $this->programmes = $profile->programmes->map(fn ($programme) => [
+            'programme_id' => (string) $programme->id,
+            'start_year' => (string) ($programme->pivot->start_year ?? ''),
+            'end_year' => (string) ($programme->pivot->end_year ?? ''),
+            'institution' => (string) $programme->pivot->institution,
+            'course' => (string) $programme->pivot->course,
         ])->values()->all();
 
         $this->specialisations = $profile->sectors
@@ -78,6 +91,34 @@ class ExpertiseForm extends Component
         unset($this->qualifications[$index]);
         $this->qualifications = array_values($this->qualifications);
         $this->saved = false;
+    }
+
+    public function addProgramme(): void
+    {
+        $this->programmes[] = ['programme_id' => '', 'start_year' => '', 'end_year' => '', 'institution' => '', 'course' => ''];
+    }
+
+    public function removeProgramme(int $index): void
+    {
+        unset($this->programmes[$index]);
+        $this->programmes = array_values($this->programmes);
+        $this->saved = false;
+    }
+
+    /**
+     * Open programmes, plus any closed one the member already has.
+     *
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function programmeOptions(): array
+    {
+        $mine = $this->profile()->programmes->pluck('id');
+
+        return Programme::query()
+            ->where(fn ($q) => $q->where('is_active', true)->orWhereIn('id', $mine))
+            ->orderBy('sort')->orderBy('name')
+            ->pluck('name', 'id')->all();
     }
 
     public function addSkill(): void
@@ -116,6 +157,18 @@ class ExpertiseForm extends Component
             'qualifications.*.title' => ['nullable', 'string', 'max:150'],
             'qualifications.*.institution' => ['nullable', 'string', 'max:150'],
             'qualifications.*.year' => ['nullable', 'integer', 'min:1950', 'max:'.$year],
+            'programmes' => ['array', 'max:10'],
+            'programmes.*.programme_id' => ['required', 'distinct', Rule::in(array_keys($this->programmeOptions()))],
+            'programmes.*.start_year' => ['nullable', 'integer', 'min:1950', 'max:'.$year],
+            'programmes.*.end_year' => ['nullable', 'integer', 'min:1950', 'max:'.$year,
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    $start = data_get($this->programmes, str_replace(['programmes.', '.end_year'], '', $attribute).'.start_year');
+                    if (filled($start) && filled($value) && (int) $value < (int) $start) {
+                        $fail('The end year can’t be before the start year.');
+                    }
+                }],
+            'programmes.*.institution' => ['nullable', 'string', 'max:150'],
+            'programmes.*.course' => ['nullable', 'string', 'max:150'],
             'specialisations' => ['array'],
             'specialisations.*' => ['nullable', 'string', 'max:150'],
             'skills' => ['array', 'max:'.config('gspn.limits.max_skills')],
@@ -135,6 +188,12 @@ class ExpertiseForm extends Component
         return [
             'linkedin_url.regex' => 'Enter your LinkedIn profile address, e.g. https://www.linkedin.com/in/your-name',
             'qualifications.*.year.*' => 'Enter a valid year, or leave it blank.',
+            'programmes.*.programme_id.required' => 'Choose a scholarship or programme, or remove this row.',
+            'programmes.*.programme_id.distinct' => 'You’ve added this one already.',
+            'programmes.*.start_year.*' => 'Enter a valid year, or leave it blank.',
+            'programmes.*.end_year.integer' => 'Enter a valid year, or leave it blank.',
+            'programmes.*.end_year.min' => 'Enter a valid year, or leave it blank.',
+            'programmes.*.end_year.max' => 'Enter a valid year, or leave it blank.',
         ];
     }
 
@@ -157,6 +216,13 @@ class ExpertiseForm extends Component
                     'year' => filled($q['year'] ?? null) ? (int) $q['year'] : null,
                 ]);
             }
+
+            $profile->programmes()->sync(collect($data['programmes'])->mapWithKeys(fn ($p) => [(int) $p['programme_id'] => [
+                'start_year' => filled($p['start_year'] ?? null) ? (int) $p['start_year'] : null,
+                'end_year' => filled($p['end_year'] ?? null) ? (int) $p['end_year'] : null,
+                'institution' => trim((string) ($p['institution'] ?? '')) ?: null,
+                'course' => trim((string) ($p['course'] ?? '')) ?: null,
+            ]])->all());
 
             foreach ($profile->sectors as $sector) {
                 $profile->sectors()->updateExistingPivot($sector->id, [
@@ -185,7 +251,7 @@ class ExpertiseForm extends Component
     #[Computed]
     public function profile(): MemberProfile
     {
-        return Auth::user()->memberProfile()->with(['qualifications', 'sectors'])->firstOrFail();
+        return Auth::user()->memberProfile()->with(['qualifications', 'sectors', 'programmes'])->firstOrFail();
     }
 
     public function render(): View

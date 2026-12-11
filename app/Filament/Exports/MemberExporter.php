@@ -39,6 +39,8 @@ class MemberExporter extends Exporter
                 ->state(fn (MemberProfile $record) => $record->sectors->pluck('name')->implode('; ')),
             ExportColumn::make('specialisations')->label('Specialisations')->preventFormulaInjection()
                 ->state(fn (MemberProfile $record) => $record->sectors->pluck('pivot.specialisation')->filter()->implode('; ')),
+            ExportColumn::make('programmes_list')->label('Scholarships and programmes')->preventFormulaInjection()
+                ->state(fn (MemberProfile $record) => $record->programmes->map->labelWithDetails()->implode('; ')),
             ExportColumn::make('highest_qualification')->label('Highest qualification')
                 ->formatStateUsing(fn ($state) => $state?->getLabel()),
             ExportColumn::make('experience_band')->label('Experience')
@@ -70,7 +72,7 @@ class MemberExporter extends Exporter
 
     public static function modifyQuery(Builder $query): Builder
     {
-        return $query->with(['user', 'lga', 'sectors', 'qualifications', 'contributionTypes']);
+        return $query->with(['user', 'lga', 'sectors', 'qualifications', 'contributionTypes', 'programmes']);
     }
 
     public static function getCompletedNotificationBody(Export $export): string

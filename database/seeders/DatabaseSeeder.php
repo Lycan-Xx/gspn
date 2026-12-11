@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             LgaSeeder::class,
             SectorSeeder::class,
             ContributionTypeSeeder::class,
+            ProgrammeSeeder::class,
             SuperAdminSeeder::class,
         ]);
 

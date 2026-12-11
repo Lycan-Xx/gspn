@@ -86,6 +86,17 @@ class MemberInfolist
                                 TextEntry::make('website_url')->label('Website')->url(fn ($state) => $state, true)->placeholder('Not given'),
                             ]),
 
+                        Section::make('Scholarships and programmes')
+                            ->visible(fn (MemberProfile $record) => $record->programmes->isNotEmpty())
+                            ->schema([
+                                TextEntry::make('programmes_display')
+                                    ->hiddenLabel()
+                                    ->state(fn (MemberProfile $record) => $record->programmes
+                                        ->map(fn ($programme) => $programme->labelWithDetails())->all())
+                                    ->listWithLineBreaks()
+                                    ->bulleted(),
+                            ]),
+
                         Section::make('Contribution and availability')
                             ->columns(2)
                             ->schema([

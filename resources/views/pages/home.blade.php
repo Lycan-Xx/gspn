@@ -142,6 +142,32 @@
         </div>
     </section>
 
+    {{-- Featured scholarship or event (admins choose it under Scholarships & events) --}}
+    @if ($featuredProgramme)
+        <section class="section pb-0" aria-labelledby="featured-programme">
+            <div class="container-page">
+                <div class="card-soft flex flex-col gap-6 overflow-hidden border-l-4 border-ochre-300 p-7 md:flex-row md:items-center md:justify-between md:gap-12 md:p-10">
+                    <div class="flex gap-5">
+                        <span class="hidden size-12 shrink-0 items-center justify-center rounded-full bg-ochre-50 text-ochre-600 sm:flex">
+                            <x-lucide-graduation-cap class="size-6" stroke-width="1.5" />
+                        </span>
+                        <div class="measure">
+                            <p class="eyebrow">{{ $featuredProgramme->sponsor ?: 'Alumni' }}</p>
+                            <h2 id="featured-programme" class="mt-2 text-2xl md:text-3xl">{{ $featuredProgramme->heading }}</h2>
+                            @if ($featuredProgramme->summary)
+                                <p class="mt-3 text-muted">{{ $featuredProgramme->summary }}</p>
+                            @endif
+                        </div>
+                    </div>
+                    <a href="{{ route('programmes.show', $featuredProgramme->slug) }}" class="btn btn-pill btn-primary shrink-0">
+                        Add your scholarship
+                        <x-lucide-arrow-right class="size-4" stroke-width="2" />
+                    </a>
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- 3. Why it matters --}}
     <section class="section">
         <div class="container-page grid items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-20">

@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Actions\RegisterMember;
 use App\Models\Lga;
+use App\Models\Programme;
 use App\Rules\Turnstile;
 use App\Support\Countries;
 use Illuminate\Contracts\View\View;
@@ -13,6 +14,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -35,6 +37,10 @@ class RegisterForm extends Component
 
     public bool $consent_data_processing = false;
 
+    /** Set from a programme page's link, e.g. /register?programme=ptdf-scholarship */
+    #[Locked]
+    public ?int $programme_id = null;
+
     public string $website = ''; // honeypot
 
     public string $turnstile_token = '';
@@ -48,6 +54,11 @@ class RegisterForm extends Component
 
         if (in_array($country, Countries::codes(), true)) {
             $this->country_code = $country;
+        }
+
+        $slug = (string) request()->query('programme', '');
+        if ($slug !== '') {
+            $this->programme_id = Programme::query()->where('slug', $slug)->where('is_active', true)->value('id');
         }
     }
 
@@ -113,6 +124,7 @@ class RegisterForm extends Component
             'password' => $validated['password'],
             'lga_id' => (int) $validated['lga_id'],
             'country_code' => $validated['country_code'],
+            'programme_id' => $this->programme_id,
         ]);
 
         Auth::login($user);
@@ -127,6 +139,12 @@ class RegisterForm extends Component
     public function lgas(): array
     {
         return Lga::orderBy('name')->pluck('name', 'id')->all();
+    }
+
+    #[Computed]
+    public function programme(): ?Programme
+    {
+        return $this->programme_id ? Programme::find($this->programme_id) : null;
     }
 
     public function render(): View

@@ -104,6 +104,17 @@ class MemberProfile extends Model
         return $this->belongsToMany(ContributionType::class, 'member_contribution');
     }
 
+    /**
+     * Scholarships and events the member took part in, with the years and where.
+     */
+    public function programmes(): BelongsToMany
+    {
+        return $this->belongsToMany(Programme::class, 'member_programme')
+            ->withPivot(['start_year', 'end_year', 'institution', 'course'])
+            ->withTimestamps()
+            ->orderBy('programmes.sort');
+    }
+
     public function qualifications(): HasMany
     {
         return $this->hasMany(Qualification::class)->orderByDesc('year');

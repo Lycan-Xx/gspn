@@ -39,6 +39,52 @@
         </button>
     </fieldset>
 
+    {{-- Scholarships and programmes (admins create them under Scholarships & events) --}}
+    @if ($programmes || $this->programmeOptions)
+        <fieldset id="programmes" class="scroll-mt-8 border-t border-base-300 pt-10">
+            <legend class="font-display mb-2 text-2xl">Scholarships and programmes</legend>
+            <p class="mb-6 text-[15px] text-muted">Were you a PTDF scholar, or part of another scheme? Add it so its alumni network can find you.</p>
+
+            <div class="space-y-4">
+                @foreach ($programmes as $i => $programme)
+                    <div class="rounded-box border border-base-300 p-5" wire:key="programme-{{ $i }}">
+                        <div class="grid gap-4 sm:grid-cols-[1fr_110px_110px]">
+                            <x-field label="Scholarship or programme" for="p-id-{{ $i }}" error="programmes.{{ $i }}.programme_id">
+                                <select id="p-id-{{ $i }}" wire:model="programmes.{{ $i }}.programme_id" @class(['select w-full', 'select-error' => $errors->has("programmes.$i.programme_id")])>
+                                    <option value="">Choose one</option>
+                                    @foreach ($this->programmeOptions as $id => $name)
+                                        <option value="{{ $id }}">{{ $name }}</option>
+                                    @endforeach
+                                </select>
+                            </x-field>
+                            <x-field label="From" for="p-start-{{ $i }}" error="programmes.{{ $i }}.start_year" optional>
+                                <input id="p-start-{{ $i }}" type="number" inputmode="numeric" wire:model="programmes.{{ $i }}.start_year" placeholder="2006" class="input w-full">
+                            </x-field>
+                            <x-field label="To" for="p-end-{{ $i }}" error="programmes.{{ $i }}.end_year" optional>
+                                <input id="p-end-{{ $i }}" type="number" inputmode="numeric" wire:model="programmes.{{ $i }}.end_year" placeholder="2007" class="input w-full">
+                            </x-field>
+                        </div>
+                        <div class="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                            <x-field label="University or host" for="p-inst-{{ $i }}" error="programmes.{{ $i }}.institution" optional>
+                                <input id="p-inst-{{ $i }}" type="text" wire:model="programmes.{{ $i }}.institution" placeholder="e.g. University of Aberdeen" class="input w-full">
+                            </x-field>
+                            <x-field label="Course of study" for="p-course-{{ $i }}" error="programmes.{{ $i }}.course" optional>
+                                <input id="p-course-{{ $i }}" type="text" wire:model="programmes.{{ $i }}.course" placeholder="e.g. MSc Petroleum Engineering" class="input w-full">
+                            </x-field>
+                            <button type="button" wire:click="removeProgramme({{ $i }})" class="btn btn-ghost btn-sm h-10 text-muted" aria-label="Remove this scholarship or programme">
+                                <x-lucide-trash-2 class="size-4" stroke-width="1.75" />
+                            </button>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <button type="button" wire:click="addProgramme" class="btn btn-ghost btn-sm mt-4 px-2 text-primary">
+                <x-lucide-plus class="size-4" stroke-width="2" /> {{ $programmes ? 'Add another' : 'Add a scholarship or programme' }}
+            </button>
+        </fieldset>
+    @endif
+
     {{-- Specialisations --}}
     @if ($memberSectors->isNotEmpty())
         <fieldset class="space-y-5 border-t border-base-300 pt-10">
