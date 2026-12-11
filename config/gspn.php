@@ -33,9 +33,6 @@ return [
     // Privacy policy version stored with every consent record
     'policy_version' => env('GSPN_POLICY_VERSION', '2026-12-01'),
 
-    // Public stats strip on the home page stays hidden until this many active members
-    'public_stats_threshold' => 25,
-
     // Email verification for members AND the admin panel's one-time sign-in code (spec §8).
     // Temporarily OFF while GSPN is tested and through the first weeks in production, so people can
     // sign up and sign in straight away. Set GSPN_REQUIRE_EMAIL_VERIFICATION=true after launch.

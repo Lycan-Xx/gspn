@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\MemberProfile;
 use App\Support\AdminStats;
-use App\Support\PublicStats;
 use Database\Seeders\ContributionTypeSeeder;
 use Database\Seeders\LgaSeeder;
 use Database\Seeders\SectorSeeder;
@@ -51,11 +50,10 @@ class CachedPagesTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Agriculture', false);
     }
 
-    public function test_public_and_admin_stats_survive_a_cache_round_trip(): void
+    public function test_admin_stats_survive_a_cache_round_trip(): void
     {
         MemberProfile::factory()->count(3)->create();
 
-        $this->assertSame(PublicStats::get(), PublicStats::get());
         $this->assertSame(AdminStats::overview(), AdminStats::overview());
         $this->assertSame(AdminStats::bySector(), AdminStats::bySector());
         $this->assertSame(AdminStats::registrationsPerWeek(), AdminStats::registrationsPerWeek());

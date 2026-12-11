@@ -15,7 +15,6 @@ use App\Models\Sector;
 use App\Support\Countries;
 use App\Support\Onboarding;
 use App\Support\Phone;
-use App\Support\PublicStats;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -325,7 +324,6 @@ class OnboardingWizard extends Component
         });
 
         $profile->refreshCompleteness();
-        PublicStats::forget();
         unset($this->profile);
     }
 

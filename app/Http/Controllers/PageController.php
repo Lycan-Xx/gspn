@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContributionType;
-use App\Models\Programme;
 use App\Models\Sector;
-use App\Support\PublicStats;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Cache;
 
@@ -26,27 +24,10 @@ class PageController extends Controller
         $contributionTypes = Cache::remember('gspn.public-contribution-types.v2', now()->addMinutes(30),
             fn () => ContributionType::query()->active()->pluck('name')->all());
 
-        // The first featured programme, e.g. the PTDF scholarship, gets a call to action
-        $featured = Cache::remember('gspn.public-programmes', now()->addMinutes(30),
-            fn () => Programme::query()->active()->where('is_featured', true)->first()
-                ?->only(['name', 'slug', 'sponsor', 'summary', 'heading']) ?? []);
-
         return view('pages.home', [
-            'stats' => PublicStats::shouldShow() ? PublicStats::get() : null,
-            'featuredProgramme' => $featured === [] ? null : (object) $featured,
             'sectors' => collect($sectors)->map(fn (array $sector) => (object) $sector),
             'contributionTypes' => collect($contributionTypes),
         ]);
-    }
-
-    /**
-     * A scholarship or event's own page, the link admins share with its alumni.
-     */
-    public function programme(Programme $programme): View
-    {
-        abort_unless($programme->is_active, 404);
-
-        return view('pages.programme', ['programme' => $programme]);
     }
 
     public function about(): View

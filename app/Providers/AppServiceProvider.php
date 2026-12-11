@@ -44,6 +44,8 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('contact', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
 
+        RateLimiter::for('ptdf-alumni', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
+
         RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by($request->ip()));
     }
 }

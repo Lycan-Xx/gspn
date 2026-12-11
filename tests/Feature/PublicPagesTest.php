@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Enquiry;
 use App\Models\MemberProfile;
 use App\Notifications\NewEnquiryNotification;
-use App\Support\PublicStats;
 use Database\Seeders\ContributionTypeSeeder;
 use Database\Seeders\LgaSeeder;
 use Database\Seeders\SectorSeeder;
@@ -36,35 +35,21 @@ class PublicPagesTest extends TestCase
             ->assertDontSee('livewire', false);
     }
 
-    public function test_home_stats_stay_hidden_below_the_threshold(): void
+    public function test_home_shows_fixed_facts_not_live_member_counts(): void
     {
-        config(['gspn.public_stats_threshold' => 25]);
-        MemberProfile::factory()->count(3)->create();
-        PublicStats::forget();
-
-        $this->get('/')->assertOk()->assertDontSee('The network in numbers');
-    }
-
-    public function test_home_stats_appear_once_the_threshold_is_reached(): void
-    {
-        config(['gspn.public_stats_threshold' => 2]);
-        MemberProfile::factory()->count(3)->create(['country_code' => 'GB']);
-        PublicStats::forget();
+        MemberProfile::factory()->count(30)->create();
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('The network in numbers')
-            ->assertSee('Professionals');
-
-        $this->assertSame(3, PublicStats::get()['members']);
-        $this->assertSame(1, PublicStats::get()['countries']);
+            ->assertSee('LGAs of origin')
+            ->assertSee('To register')
+            ->assertDontSee('professionals in')
+            ->assertDontSee('The network in numbers');
     }
 
     public function test_public_pages_never_show_member_contact_details(): void
     {
-        config(['gspn.public_stats_threshold' => 1]);
         $profile = MemberProfile::factory()->create(['phone' => '+447700900123']);
-        PublicStats::forget();
 
         foreach (['/', '/about', '/privacy', '/contact'] as $page) {
             $this->get($page)

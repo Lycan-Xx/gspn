@@ -13,7 +13,6 @@ use App\Models\Sector;
 use App\Support\Countries;
 use App\Support\Phone;
 use App\Support\PhotoProcessor;
-use App\Support\PublicStats;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -214,7 +213,6 @@ class ProfileForm extends Component
             $profile->refreshCompleteness();
         });
 
-        PublicStats::forget();
         $this->photo = null;
         $this->saved = true;
     }

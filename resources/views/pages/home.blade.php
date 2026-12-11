@@ -51,11 +51,7 @@
                         <span class="flex size-7 items-center justify-center rounded-full bg-ochre-300 text-green-900">
                             <x-lucide-earth class="size-4" stroke-width="1.75" />
                         </span>
-                        @if ($stats)
-                            <span>{{ number_format($stats['members']) }} professionals in {{ $stats['countries'] }} countries.<span class="hidden sm:inline"> Join them.</span></span>
-                        @else
-                            For professionals of Adamawa origin, at home and abroad
-                        @endif
+                        For professionals of Adamawa origin, at home and abroad
                     </p>
 
                     <h1 class="text-on-photo mt-5 text-balance text-[2.6rem] font-normal leading-[1.04] text-white md:text-[3.4rem] xl:text-[3.75rem]">
@@ -95,38 +91,20 @@
                 </form>
             </div>
 
-            {{-- 2. Numbers (live counts once the network is big enough; simple facts until then) --}}
+            {{-- 2. Facts strip --}}
             <div class="mt-10 flex flex-col gap-5 lg:mt-6 lg:flex-row lg:items-end lg:justify-between">
-                @if ($stats)
-                    <section aria-label="The network in numbers" class="glass-deep rounded-[1.75rem] px-6 py-3.5 md:rounded-full md:px-9">
-                        <dl class="grid grid-cols-2 gap-x-10 gap-y-3 md:flex md:gap-14">
-                            @foreach ([
-                                ['value' => $stats['members'], 'label' => 'Professionals'],
-                                ['value' => $stats['countries'], 'label' => 'Countries'],
-                                ['value' => $stats['sectors'], 'label' => 'Sectors'],
-                                ['value' => $stats['lgas'], 'label' => 'Adamawa LGAs'],
-                            ] as $stat)
-                                <div class="flex flex-col-reverse md:items-center">
-                                    <dt class="text-sm text-white/70">{{ $stat['label'] }}</dt>
-                                    <dd class="font-display text-3xl leading-tight text-white">{{ number_format($stat['value']) }}</dd>
-                                </div>
-                            @endforeach
-                        </dl>
-                    </section>
-                @else
-                    <ul class="glass-deep grid grid-cols-3 gap-x-8 gap-y-3 rounded-[1.75rem] px-6 py-4 md:flex md:gap-14 md:rounded-full md:px-10">
-                        @foreach ([
-                            ['value' => '21', 'label' => 'LGAs of origin'],
-                            ['value' => $sectors->count() ?: '17', 'label' => 'Sectors'],
-                            ['value' => '1 min', 'label' => 'To register'],
-                        ] as $fact)
-                            <li class="flex flex-col md:items-center">
-                                <span class="font-display text-3xl leading-tight text-white">{{ $fact['value'] }}</span>
-                                <span class="text-sm text-white/70">{{ $fact['label'] }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
+                <ul class="glass-deep grid grid-cols-3 gap-x-8 gap-y-3 rounded-[1.75rem] px-6 py-4 md:flex md:gap-14 md:rounded-full md:px-10">
+                    @foreach ([
+                        ['value' => '21', 'label' => 'LGAs of origin'],
+                        ['value' => $sectors->count() ?: '17', 'label' => 'Sectors'],
+                        ['value' => '1 min', 'label' => 'To register'],
+                    ] as $fact)
+                        <li class="flex flex-col md:items-center">
+                            <span class="font-display text-3xl leading-tight text-white">{{ $fact['value'] }}</span>
+                            <span class="text-sm text-white/70">{{ $fact['label'] }}</span>
+                        </li>
+                    @endforeach
+                </ul>
 
                 <div class="flex items-center gap-3 self-start text-sm text-white/80 lg:self-end">
                     <span class="grid" aria-hidden="true">
@@ -142,31 +120,26 @@
         </div>
     </section>
 
-    {{-- Featured scholarship or event (admins choose it under Scholarships & events) --}}
-    @if ($featuredProgramme)
-        <section class="section pb-0" aria-labelledby="featured-programme">
-            <div class="container-page">
-                <div class="card-soft flex flex-col gap-6 overflow-hidden border-l-4 border-ochre-300 p-7 md:flex-row md:items-center md:justify-between md:gap-12 md:p-10">
-                    <div class="flex gap-5">
-                        <span class="hidden size-12 shrink-0 items-center justify-center rounded-full bg-ochre-50 text-ochre-600 sm:flex">
-                            <x-lucide-graduation-cap class="size-6" stroke-width="1.5" />
-                        </span>
-                        <div class="measure">
-                            <p class="eyebrow">{{ $featuredProgramme->sponsor ?: 'Alumni' }}</p>
-                            <h2 id="featured-programme" class="mt-2 text-2xl md:text-3xl">{{ $featuredProgramme->heading }}</h2>
-                            @if ($featuredProgramme->summary)
-                                <p class="mt-3 text-muted">{{ $featuredProgramme->summary }}</p>
-                            @endif
-                        </div>
+    {{-- The client's PTDF alumni form, in its own wording --}}
+    <section class="section pb-0" aria-labelledby="ptdf-alumni">
+        <div class="container-page">
+            <div class="card-soft flex flex-col gap-6 p-7 md:flex-row md:items-center md:justify-between md:gap-12 md:p-10">
+                <div class="flex gap-5">
+                    <span class="hidden size-12 shrink-0 items-center justify-center rounded-full bg-ochre-50 text-ochre-600 sm:flex">
+                        <x-lucide-graduation-cap class="size-6" stroke-width="1.5" />
+                    </span>
+                    <div class="measure">
+                        <h2 id="ptdf-alumni" class="text-2xl md:text-3xl">{{ \App\Models\PtdfAlumniResponse::TITLE }}</h2>
+                        <p class="mt-3 text-muted">{{ \App\Models\PtdfAlumniResponse::DESCRIPTION }}</p>
                     </div>
-                    <a href="{{ route('programmes.show', $featuredProgramme->slug) }}" class="btn btn-pill btn-primary shrink-0">
-                        Add your scholarship
-                        <x-lucide-arrow-right class="size-4" stroke-width="2" />
-                    </a>
                 </div>
+                <a href="{{ route('ptdf-alumni') }}" class="btn btn-pill btn-primary shrink-0">
+                    Fill in the form
+                    <x-lucide-arrow-right class="size-4" stroke-width="2" />
+                </a>
             </div>
-        </section>
-    @endif
+        </div>
+    </section>
 
     {{-- 3. Why it matters --}}
     <section class="section">

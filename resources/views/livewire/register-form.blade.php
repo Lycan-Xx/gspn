@@ -5,13 +5,6 @@
         <input id="website" type="text" wire:model="website" tabindex="-1" autocomplete="off">
     </div>
 
-    @if ($this->programme)
-        <div class="flex gap-3 rounded-box bg-ochre-50 p-4 text-[15px]">
-            <x-lucide-graduation-cap class="mt-0.5 size-5 shrink-0 text-ochre-600" stroke-width="1.5" />
-            <p>We’ll add <strong>{{ $this->programme->name }}</strong> to your profile. Once you’re in, you can fill in your years, university and course on your Expertise page.</p>
-        </div>
-    @endif
-
     {{-- Your account --}}
     <fieldset class="space-y-5">
         <legend class="font-display mb-6 text-2xl">Your account</legend>

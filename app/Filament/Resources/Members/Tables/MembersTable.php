@@ -125,11 +125,6 @@ class MembersTable
                     ->relationship('contributionTypes', 'name')
                     ->multiple()
                     ->preload(),
-                SelectFilter::make('programmes')
-                    ->label('Scholarship or programme')
-                    ->relationship('programmes', 'name')
-                    ->multiple()
-                    ->preload(),
                 SelectFilter::make('available_for')
                     ->label('Available for')
                     ->options(MemberProfile::AVAILABILITY_FLAGS)

@@ -15,6 +15,9 @@ abstract class BaseBarChart extends ChartWidget
 
     protected bool $horizontal = false;
 
+    /** What the bars count, for the tooltip. */
+    protected string $seriesLabel = 'Members';
+
     /**
      * @return array<string, int>
      */
@@ -31,7 +34,7 @@ abstract class BaseBarChart extends ChartWidget
 
         return [
             'datasets' => [[
-                'label' => 'Members',
+                'label' => $this->seriesLabel,
                 'data' => array_values($series),
                 'backgroundColor' => '#0F4C45',
                 'hoverBackgroundColor' => '#C17F24',

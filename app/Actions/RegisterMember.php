@@ -9,7 +9,6 @@ use App\Models\Consent;
 use App\Models\MemberProfile;
 use App\Models\User;
 use App\Notifications\WelcomeNotification;
-use App\Support\PublicStats;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\DB;
 
@@ -20,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 class RegisterMember
 {
     /**
-     * @param  array{name: string, email: string, password: string, lga_id: int, country_code: string, programme_id?: int|null}  $data
+     * @param  array{name: string, email: string, password: string, lga_id: int, country_code: string}  $data
      */
     public function handle(array $data): User
     {
@@ -33,7 +32,7 @@ class RegisterMember
                 'status' => AccountStatus::Active,
             ]);
 
-            $profile = MemberProfile::create([
+            MemberProfile::create([
                 'user_id' => $user->id,
                 'lga_id' => $data['lga_id'],
                 'country_code' => $data['country_code'],
@@ -42,18 +41,11 @@ class RegisterMember
                 'share_with_partners' => false,
             ]);
 
-            // Joined from a scholarship or event's page: years and university are added on the Expertise page
-            if (! empty($data['programme_id'])) {
-                $profile->programmes()->attach($data['programme_id']);
-            }
-
             // Contact and newsletter choices are made (and logged) in onboarding step 1
             Consent::record($user, ConsentType::DataProcessing, true);
 
             return $user;
         });
-
-        PublicStats::forget();
 
         // Sends the verification email when verification is switched on (Laravel's listener for
         // MustVerifyEmail users). With it off, the welcome email goes now instead of after

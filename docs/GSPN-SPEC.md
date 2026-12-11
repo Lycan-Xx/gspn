@@ -187,8 +187,6 @@ All tables have `id` (bigint) and `timestamps` unless noted.
 
 - `member_sector`: `member_profile_id`, `sector_id`, `is_primary` (bool), `specialisation` (string nullable). Allow 1–3 sectors, exactly one primary. When a member picks "Other Professional Areas" (slug `other-professional-areas`) in any of the three sector fields, onboarding and the profile form show a required "Your field" box under the dropdowns (e.g. Project Management), saved as that sector's `specialisation`. Admins see it as "Other Professional Areas: Project Management" and the members table search covers specialisations.
 - `member_contribution`: `member_profile_id`, `contribution_type_id`.
-- `programmes`: `type` (`scholarship` | `event`), `name`, `slug`, `sponsor`, `summary`, `sort`, `is_active`, `is_featured`. Scholarships and events admins create under "Scholarships & events" (any admin; one with members can't be deleted, only closed). Each open one has a public page at `/programmes/{slug}` (in the sitemap) whose link admins share, e.g. with PTDF alumni in place of a Google Form. Its "Register" button goes to `/register?programme={slug}`, which attaches the programme on sign-up. The first featured one, in sort order, gets a call to action on the home page. Seeded with "PTDF Scholarship" (`ptdf-scholarship`), requested by the client on 11 Dec 2026.
-- `member_programme`: `member_profile_id`, `programme_id`, `start_year`, `end_year`, `institution`, `course` (all nullable). Members edit them under "Scholarships and programmes" on the Expertise page. Admins filter members by programme, see them on the member page and in the Excel export, and they are in the member's data download.
 
 **qualifications** (repeatable, member-entered)
 `member_profile_id`, `type` (degree / certification / membership), `title`, `institution`, `year` (nullable).
@@ -229,7 +227,7 @@ Laravel defaults: `jobs`, `job_batches`, `failed_jobs`, `cache`, `sessions` (dat
    - Headline: the tagline, **"Connecting Minds, Expertise and Opportunities."** (client direction, December 2026: lead with the network, not the state; "Adamawa" stays out of the headline and the name).
    - Supporting line: "A global network of scholars and professionals of Adamawa origin, putting their expertise within reach of the opportunities that need it."
    - Who can join is unchanged: Adamawa indigenes, at home and abroad. The body copy and forms (LGA of origin) still say so.
-2. **Numbers strip.** A glass strip along the bottom of the hero: professionals · countries · sectors · LGAs represented, from cached live counts (10 minutes). **Live counts stay hidden until at least 25 members**, because small numbers undersell the network; until then the strip shows fixed facts (21 LGAs, the number of sectors, 1 minute to register).
+2. **Facts strip.** A glass strip along the bottom of the hero with fixed facts: 21 LGAs of origin, the number of sectors, 1 minute to register. No live member counts (removed 11 Dec 2026 at the client's request).
 3. **Why it matters.** 2–3 sentences: the state should be able to find its own experts before outsourcing.
 4. **How it works.** Three steps with Lucide icons: Register (about a minute) → Complete your profile (guided, at your own pace) → Get called when your expertise is needed.
 5. **Sectors.** Quiet grid of the 17 sectors (icon and name, no cards, just space).
@@ -243,6 +241,8 @@ Laravel defaults: `jobs`, `job_batches`, `failed_jobs`, `cache`, `sessions` (dat
 **Privacy (`/privacy`):** NDPA 2023-aligned notice. Covers who the data controller is (placeholder: `[GSPN legal owner name]`), what is collected and why, lawful basis (consent), who can see it (GSPN admins only in MVP), processors (Truehost, Neon, Resend, Cloudflare, with a note that some store data outside Nigeria), retention (until the member deletes or withdraws consent, then backups roll off within 14 days), member rights (access, correction, deletion, withdrawal), and contact for privacy requests. Versioned with `policy_version` shown at the bottom. LycanForge drafts it and GSPN approves it.
 
 **Contact (`/contact`):** name, email, subject, message. Turnstile plus honeypot. Saved to `enquiries`, with an email notification to the admin inbox. Rate limit: 5 per hour per IP.
+
+**Adamawa PTDF Scholars Alumni (`/ptdf-alumni`):** the client's Google Form rebuilt on the site (requested 11 Dec 2026), single use. Title, description and the 13 question labels are word for word from the Google Form (`PtdfAlumniResponse::TITLE`, `DESCRIPTION`, `QUESTIONS`). Full Name, Phone number and Email are required, as on the original; Local Government is a list of the 21 LGAs. No account is needed and answers are not linked to members: they go to `ptdf_alumni_responses`. Turnstile, honeypot, a consent box, 5 per hour per IP. The home page has a card with the same title and description linking to it. Admins see the answers under **PTDF Alumni**: sortable and searchable table, filters by local government and scholarship start year, a page per response, export with the form's headings, and charts by local government and start year (the first year found in "Scholarship Year").
 
 ### 7.2 Registration [P1]
 

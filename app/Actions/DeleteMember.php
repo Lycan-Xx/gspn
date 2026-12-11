@@ -5,7 +5,6 @@ namespace App\Actions;
 use App\Models\MemberProfile;
 use App\Support\AdminLog;
 use App\Support\PhotoProcessor;
-use App\Support\PublicStats;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -23,7 +22,6 @@ class DeleteMember
         DB::transaction(fn () => $profile->user->delete());
 
         PhotoProcessor::delete($photo);
-        PublicStats::forget();
 
         AdminLog::record('member.deleted', "Deleted member #{$memberId}".($requested ? ' at their request' : ''), null, [
             'member_id' => $memberId,

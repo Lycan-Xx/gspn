@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminFileController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PtdfAlumniController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,12 +18,16 @@ Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 
-Route::get('/programmes/{programme:slug}', [PageController::class, 'programme'])->name('programmes.show');
-
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:contact')
     ->name('contact.store');
+
+// The client's "Adamawa PTDF Scholars Alumni" form, standalone (no account needed)
+Route::get('/ptdf-alumni', [PtdfAlumniController::class, 'show'])->name('ptdf-alumni');
+Route::post('/ptdf-alumni', [PtdfAlumniController::class, 'store'])
+    ->middleware('throttle:ptdf-alumni')
+    ->name('ptdf-alumni.store');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
