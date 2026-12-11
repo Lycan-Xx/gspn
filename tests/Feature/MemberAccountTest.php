@@ -77,6 +77,28 @@ class MemberAccountTest extends TestCase
         $this->assertSame(60, $profile->completeness);
     }
 
+    public function test_profile_form_asks_for_the_field_when_other_sector_is_chosen(): void
+    {
+        $other = Sector::otherId();
+
+        Livewire::test(ProfileForm::class)
+            ->assertDontSee('Your field')
+            ->set('primary_sector_id', (string) $other)
+            ->assertSee('Your field')
+            ->call('save')
+            ->assertHasErrors(['other_sector_field' => 'required'])
+            ->set('other_sector_field', 'Project Management')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $profile = $this->profile->fresh('sectors');
+        $this->assertSame($other, $profile->primarySector()->id);
+        $this->assertSame('Project Management', $profile->primarySector()->pivot->specialisation);
+
+        Livewire::test(ProfileForm::class)->assertSet('other_sector_field', 'Project Management');
+        Livewire::test(ExpertiseForm::class)->assertSet("specialisations.{$other}", 'Project Management');
+    }
+
     public function test_profile_photo_is_resized_and_stored_privately(): void
     {
         Storage::fake('local');

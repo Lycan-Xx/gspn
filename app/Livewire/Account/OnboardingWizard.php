@@ -7,6 +7,7 @@ use App\Enums\ContactMethod;
 use App\Enums\EngagementTerm;
 use App\Enums\ExperienceBand;
 use App\Enums\Qualification;
+use App\Livewire\Concerns\AsksForOtherSectorField;
 use App\Models\Consent;
 use App\Models\ContributionType;
 use App\Models\MemberProfile;
@@ -36,6 +37,8 @@ use Livewire\Component;
  */
 class OnboardingWizard extends Component
 {
+    use AsksForOtherSectorField;
+
     #[Url(as: 'step', history: true)]
     public string $step = '';
 
@@ -127,6 +130,8 @@ class OnboardingWizard extends Component
             $this->availability[$flag] = (bool) ($storedAvailability[$flag] ?? false);
         }
 
+        $this->loadOtherSectorField($profile);
+
         // Without a phone yet, default the dialling code to the country they live in
         if (! $profile->phone && Countries::dial((string) $profile->country_code) !== null) {
             $this->phone_country = (string) $profile->country_code;
@@ -168,6 +173,7 @@ class OnboardingWizard extends Component
                 'experience_band' => [$need, new Enum(ExperienceBand::class)],
                 'job_title' => ['nullable', 'string', 'max:150'],
                 'employer' => ['nullable', 'string', 'max:150'],
+                ...$this->otherSectorFieldRules(required: $strict),
             ],
             'expertise' => [
                 'skills' => ['array', 'max:'.config('gspn.limits.max_skills')],
@@ -196,6 +202,7 @@ class OnboardingWizard extends Component
         return [
             'second_sector_id.different' => 'Choose a different sector from your main one.',
             'third_sector_id.different' => 'Choose a sector you haven’t already picked.',
+            'other_sector_field.required' => 'Tell us your field, e.g. Project Management.',
             'linkedin_url.regex' => 'Enter your LinkedIn profile address, e.g. https://www.linkedin.com/in/your-name',
         ];
     }
@@ -209,6 +216,7 @@ class OnboardingWizard extends Component
             'phone' => 'phone number',
             'hometown' => 'town or community of origin',
             'primary_sector_id' => 'main sector',
+            'other_sector_field' => 'field',
             'highest_qualification' => 'highest qualification',
             'experience_band' => 'years of experience',
             'linkedin_url' => 'LinkedIn address',
@@ -366,6 +374,7 @@ class OnboardingWizard extends Component
 
         if (filled($data['primary_sector_id'])) {
             $profile->syncSectors([$data['primary_sector_id'], $data['second_sector_id'] ?? null, $data['third_sector_id'] ?? null]);
+            $this->saveOtherSectorField($profile);
         }
     }
 

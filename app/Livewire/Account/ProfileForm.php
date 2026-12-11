@@ -6,6 +6,7 @@ use App\Enums\ContactMethod;
 use App\Enums\ExperienceBand;
 use App\Enums\Gender;
 use App\Enums\Qualification;
+use App\Livewire\Concerns\AsksForOtherSectorField;
 use App\Models\Lga;
 use App\Models\MemberProfile;
 use App\Models\Sector;
@@ -29,6 +30,7 @@ use Livewire\WithFileUploads;
  */
 class ProfileForm extends Component
 {
+    use AsksForOtherSectorField;
     use WithFileUploads;
 
     public string $name = '';
@@ -103,6 +105,8 @@ class ProfileForm extends Component
             'bio' => (string) $profile->bio,
             'career_summary' => (string) $profile->career_summary,
         ]);
+
+        $this->loadOtherSectorField($profile);
     }
 
     public function updated(string $property): void
@@ -142,6 +146,17 @@ class ProfileForm extends Component
             'bio' => ['nullable', 'string', 'max:'.config('gspn.limits.bio_max')],
             'career_summary' => ['nullable', 'string', 'max:'.config('gspn.limits.career_summary_max')],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            ...$this->otherSectorFieldRules(),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function messages(): array
+    {
+        return [
+            'other_sector_field.required' => 'Tell us your field, e.g. Project Management.',
         ];
     }
 
@@ -195,6 +210,7 @@ class ProfileForm extends Component
             ])->save();
 
             $profile->syncSectors([$data['primary_sector_id'], $data['second_sector_id'] ?? null, $data['third_sector_id'] ?? null]);
+            $this->saveOtherSectorField($profile);
             $profile->refreshCompleteness();
         });
 

@@ -112,6 +112,51 @@ class OnboardingTest extends TestCase
         $this->assertSame('Civil engineer', $profile->job_title);
     }
 
+    public function test_choosing_other_sector_asks_for_the_members_field(): void
+    {
+        $other = Sector::otherId();
+        $engineering = Sector::where('slug', 'engineering-and-infrastructure')->value('id');
+
+        $wizard = Livewire::test(OnboardingWizard::class)
+            ->call('goTo', 'work')
+            ->set('primary_sector_id', (string) $engineering)
+            ->assertDontSee('Your field')
+            ->set('second_sector_id', (string) $other)
+            ->assertSee('Your field')
+            ->set('highest_qualification', 'masters')
+            ->set('experience_band', '6_10')
+            ->call('saveAndContinue')
+            ->assertHasErrors(['other_sector_field' => 'required'])
+            ->assertSee('Tell us your field, e.g. Project Management.')
+            ->set('other_sector_field', '  Project Management ')
+            ->call('saveAndContinue')
+            ->assertHasNoErrors()
+            ->assertSet('step', 'expertise');
+
+        $profile = $this->profile->fresh('sectors');
+        $this->assertSame('Project Management', $profile->sectors->firstWhere('id', $other)->pivot->specialisation);
+        $this->assertSame('Other Professional Areas: Project Management', $profile->sectors->firstWhere('id', $other)->labelWithField());
+
+        // Coming back to the step shows what they wrote
+        Livewire::test(OnboardingWizard::class)->call('goTo', 'work')->assertSet('other_sector_field', 'Project Management');
+
+        // Choosing a listed sector instead drops "Other" and its field
+        $wizard->call('goTo', 'work')->set('second_sector_id', '')->call('saveAndContinue')->assertHasNoErrors();
+        $this->assertSame([$engineering], $this->profile->fresh('sectors')->sectors->pluck('id')->all());
+    }
+
+    public function test_finish_later_does_not_insist_on_the_other_field(): void
+    {
+        Livewire::test(OnboardingWizard::class)
+            ->call('goTo', 'work')
+            ->set('primary_sector_id', (string) Sector::otherId())
+            ->call('finishLater')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('account.overview'));
+
+        $this->assertNull($this->profile->fresh('sectors')->sectors->first()->pivot->specialisation);
+    }
+
     public function test_finish_later_keeps_partial_answers_and_returns_to_the_overview(): void
     {
         Livewire::test(OnboardingWizard::class)

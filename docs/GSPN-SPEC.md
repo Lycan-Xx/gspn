@@ -185,7 +185,7 @@ All tables have `id` (bigint) and `timestamps` unless noted.
 
 **Pivots**
 
-- `member_sector`: `member_profile_id`, `sector_id`, `is_primary` (bool), `specialisation` (string nullable). Allow 1–3 sectors, exactly one primary.
+- `member_sector`: `member_profile_id`, `sector_id`, `is_primary` (bool), `specialisation` (string nullable). Allow 1–3 sectors, exactly one primary. When a member picks "Other Professional Areas" (slug `other-professional-areas`) in any of the three sector fields, onboarding and the profile form show a required "Your field" box under the dropdowns (e.g. Project Management), saved as that sector's `specialisation`. Admins see it as "Other Professional Areas: Project Management" and the members table search covers specialisations.
 - `member_contribution`: `member_profile_id`, `contribution_type_id`.
 
 **qualifications** (repeatable, member-entered)

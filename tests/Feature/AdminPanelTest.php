@@ -27,6 +27,7 @@ use App\Filament\Widgets\RegistrationsChart;
 use App\Models\AdminNote;
 use App\Models\Enquiry;
 use App\Models\MemberProfile;
+use App\Models\Sector;
 use App\Models\User;
 use App\Notifications\AdminInvitationNotification;
 use App\Notifications\MessageFromGspnNotification;
@@ -121,6 +122,26 @@ class AdminPanelTest extends TestCase
             ->searchTable($profiles[1]->user->email)
             ->assertCanSeeTableRecords([$profiles[1]])
             ->assertCanNotSeeTableRecords([$profiles[0], $profiles[2]]);
+    }
+
+    public function test_members_table_shows_and_searches_the_other_sector_field(): void
+    {
+        $manager = MemberProfile::factory()->create();
+        $manager->sectors()->attach(Sector::otherId(), ['is_primary' => true, 'specialisation' => 'Project Management']);
+        $engineer = MemberProfile::factory()->create();
+        $engineer->sectors()->attach(Sector::where('slug', 'engineering-and-infrastructure')->value('id'), ['is_primary' => true]);
+
+        $this->actingAs($this->admin);
+
+        Livewire::test(ListMembers::class)
+            ->assertTableColumnStateSet('primary_sector', 'Other Professional Areas: Project Management', $manager)
+            ->searchTable('project man')
+            ->assertCanSeeTableRecords([$manager])
+            ->assertCanNotSeeTableRecords([$engineer]);
+
+        $this->get(MemberResource::getUrl('view', ['record' => $manager]))
+            ->assertOk()
+            ->assertSee('Other Professional Areas — Project Management');
     }
 
     public function test_members_table_filters_by_country(): void

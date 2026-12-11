@@ -45,7 +45,7 @@ class MembersTable
                     ->description(fn (MemberProfile $record) => $record->job_title),
                 TextColumn::make('primary_sector')
                     ->label('Main sector')
-                    ->state(fn (MemberProfile $record) => $record->primarySector()?->name)
+                    ->state(fn (MemberProfile $record) => $record->primarySector()?->labelWithField())
                     ->wrap()
                     ->limit(40),
                 TextColumn::make('country_code')
@@ -85,8 +85,17 @@ class MembersTable
                 TextColumn::make('phone')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('job_title')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('user.email')->label('Email')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                // Specialisations, including the field members type for "Other Professional Areas"
+                TextColumn::make('specialisations')
+                    ->label('Specialisations')
+                    ->state(fn (MemberProfile $record) => $record->sectors->pluck('pivot.specialisation')->filter()->implode('; '))
+                    ->searchable(query: fn (Builder $query, string $search) => $query->whereHas(
+                        'sectors',
+                        fn (Builder $sectors) => $sectors->whereRaw('lower(member_sector.specialisation) like ?', ['%'.mb_strtolower($search).'%']),
+                    ))
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->searchPlaceholder('Search name, email, phone or job title')
+            ->searchPlaceholder('Search name, email, phone, job title or field')
             ->filters([
                 SelectFilter::make('sectors')
                     ->label('Sector')

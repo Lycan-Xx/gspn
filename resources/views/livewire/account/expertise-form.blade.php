@@ -46,7 +46,7 @@
             <p class="-mt-3 mb-4 text-[15px] text-muted">Your particular area within each sector. Change sectors on your <a href="{{ route('account.profile') }}" class="link-quiet">profile</a>.</p>
             @foreach ($memberSectors as $sector)
                 <x-field :label="$sector->name" for="spec-{{ $sector->id }}" error="specialisations.{{ $sector->id }}" optional>
-                    <input id="spec-{{ $sector->id }}" type="text" wire:model="specialisations.{{ $sector->id }}" placeholder="e.g. Water resources engineering" class="input w-full">
+                    <input id="spec-{{ $sector->id }}" type="text" wire:model="specialisations.{{ $sector->id }}" placeholder="{{ $sector->isOther() ? 'e.g. Project Management' : 'e.g. Water resources engineering' }}" class="input w-full">
                 </x-field>
             @endforeach
         </fieldset>

@@ -105,7 +105,7 @@
             </x-field>
         </div>
         <x-field label="Main professional sector" for="primary_sector_id" error="primary_sector_id">
-            <select id="primary_sector_id" wire:model="primary_sector_id" class="select w-full">
+            <select id="primary_sector_id" wire:model.live="primary_sector_id" class="select w-full">
                 @foreach ($this->sectors as $id => $sectorName)
                     <option value="{{ $id }}">{{ $sectorName }}</option>
                 @endforeach
@@ -113,7 +113,7 @@
         </x-field>
         <div class="grid gap-5 sm:grid-cols-2">
             <x-field label="Second sector" for="second_sector_id" error="second_sector_id" optional>
-                <select id="second_sector_id" wire:model="second_sector_id" class="select w-full">
+                <select id="second_sector_id" wire:model.live="second_sector_id" class="select w-full">
                     <option value="">None</option>
                     @foreach ($this->sectors as $id => $sectorName)
                         <option value="{{ $id }}">{{ $sectorName }}</option>
@@ -121,13 +121,18 @@
                 </select>
             </x-field>
             <x-field label="Third sector" for="third_sector_id" error="third_sector_id" optional>
-                <select id="third_sector_id" wire:model="third_sector_id" class="select w-full">
+                <select id="third_sector_id" wire:model.live="third_sector_id" class="select w-full">
                     <option value="">None</option>
                     @foreach ($this->sectors as $id => $sectorName)
                         <option value="{{ $id }}">{{ $sectorName }}</option>
                     @endforeach
                 </select>
             </x-field>
+        </div>
+        @if ($this->picksOtherSector())
+            <x-other-sector-field />
+        @endif
+        <div class="grid gap-5 sm:grid-cols-2">
             <x-field label="Highest qualification" for="highest_qualification" error="highest_qualification">
                 <select id="highest_qualification" wire:model="highest_qualification" class="select w-full">
                     @foreach ($qualifications as $value => $label)
