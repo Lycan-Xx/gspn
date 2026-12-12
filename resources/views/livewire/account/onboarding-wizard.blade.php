@@ -134,7 +134,7 @@
                                 </select>
                             </x-field>
                             <div class="grid gap-5 sm:grid-cols-2">
-                                <x-field label="Second sector" for="second_sector_id" error="second_sector_id" optional>
+                                <x-field label="Second sector" for="second_sector_id" error="second_sector_id">
                                     <select id="second_sector_id" wire:model.live="second_sector_id" class="select w-full">
                                         <option value="">None</option>
                                         @foreach ($sectors as $id => $sectorName)
@@ -142,7 +142,7 @@
                                         @endforeach
                                     </select>
                                 </x-field>
-                                <x-field label="Third sector" for="third_sector_id" error="third_sector_id" optional>
+                                <x-field label="Third sector" for="third_sector_id" error="third_sector_id">
                                     <select id="third_sector_id" wire:model.live="third_sector_id" class="select w-full">
                                         <option value="">None</option>
                                         @foreach ($sectors as $id => $sectorName)
@@ -173,10 +173,10 @@
                                 </x-field>
                             </div>
                             <div class="grid gap-5 sm:grid-cols-2">
-                                <x-field label="Job title" for="job_title" error="job_title" optional>
+                                <x-field label="Job title" for="job_title" error="job_title">
                                     <input id="job_title" type="text" wire:model="job_title" autocomplete="organization-title" class="input w-full">
                                 </x-field>
-                                <x-field label="Employer" for="employer" error="employer" optional>
+                                <x-field label="Employer" for="employer" error="employer">
                                     <input id="employer" type="text" wire:model="employer" autocomplete="organization" class="input w-full">
                                 </x-field>
                             </div>
@@ -201,7 +201,7 @@
                                     @endforeach
                                 </ul>
                             @endif
-                            <x-field label="LinkedIn profile" for="linkedin_url" error="linkedin_url" optional>
+                            <x-field label="LinkedIn profile" for="linkedin_url" error="linkedin_url">
                                 <input id="linkedin_url" type="url" wire:model="linkedin_url" placeholder="https://www.linkedin.com/in/your-name"
                                     @class(['input w-full', 'input-error' => $errors->has('linkedin_url')])>
                             </x-field>
@@ -233,10 +233,10 @@
                             @break
 
                         @case('about')
-                            <x-field label="Short bio" for="bio" error="bio" optional :hint="'A few sentences about you, up to '.config('gspn.limits.bio_max').' characters.'">
+                            <x-field label="Short bio" for="bio" error="bio" :hint="'A few sentences about you, up to '.config('gspn.limits.bio_max').' characters.'">
                                 <textarea id="bio" wire:model="bio" rows="4" maxlength="{{ config('gspn.limits.bio_max') }}" class="textarea w-full"></textarea>
                             </x-field>
-                            <x-field label="Career summary" for="career_summary" error="career_summary" optional hint="Your career so far: roles, specialisms and the work you’re proudest of.">
+                            <x-field label="Career summary" for="career_summary" error="career_summary" hint="Your career so far: roles, specialisms and the work you’re proudest of.">
                                 <textarea id="career_summary" wire:model="career_summary" rows="6" maxlength="{{ config('gspn.limits.career_summary_max') }}" class="textarea w-full"></textarea>
                             </x-field>
                             @break
