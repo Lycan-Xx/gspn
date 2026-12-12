@@ -2,7 +2,6 @@
     use App\Models\PtdfAlumniResponse as Form;
 
     $q = Form::QUESTIONS;
-    $optional = fn (string $field) => ! in_array($field, Form::REQUIRED, true);
 @endphp
 <x-layouts.public
     :title="Form::TITLE"
@@ -51,7 +50,7 @@
                                 @class(['input w-full', 'input-error' => $errors->has('full_name')])>
                         </x-field>
 
-                        <x-field :label="$q['local_government']" for="local_government" error="local_government" optional>
+                        <x-field :label="$q['local_government']" for="local_government" error="local_government">
                             <select id="local_government" name="local_government" class="select w-full">
                                 <option value="">Choose</option>
                                 @foreach ($lgas as $lga)
@@ -61,14 +60,14 @@
                         </x-field>
 
                         @foreach (['scholarship_year', 'university', 'course_of_study', 'area_of_specialization'] as $field)
-                            <x-field :label="$q[$field]" :for="$field" :error="$field" optional>
+                            <x-field :label="$q[$field]" :for="$field" :error="$field">
                                 <input id="{{ $field }}" name="{{ $field }}" type="text" value="{{ old($field) }}" maxlength="200"
                                     @class(['input w-full', 'input-error' => $errors->has($field)])>
                             </x-field>
                         @endforeach
 
                         @foreach (['professional_bio', 'tag_support_areas'] as $field)
-                            <x-field :label="$q[$field]" :for="$field" :error="$field" optional>
+                            <x-field :label="$q[$field]" :for="$field" :error="$field">
                                 <textarea id="{{ $field }}" name="{{ $field }}" rows="4"
                                     @class(['textarea w-full', 'textarea-error' => $errors->has($field)])>{{ old($field) }}</textarea>
                             </x-field>
@@ -86,7 +85,7 @@
                         </div>
 
                         @foreach (['city_country', 'organisation', 'position'] as $field)
-                            <x-field :label="$q[$field]" :for="$field" :error="$field" optional>
+                            <x-field :label="$q[$field]" :for="$field" :error="$field">
                                 <input id="{{ $field }}" name="{{ $field }}" type="text" value="{{ old($field) }}" maxlength="200"
                                     @class(['input w-full', 'input-error' => $errors->has($field)])>
                             </x-field>
