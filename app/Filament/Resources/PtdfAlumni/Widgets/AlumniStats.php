@@ -10,9 +10,17 @@ use Illuminate\Support\Number;
 
 class AlumniStats extends StatsOverviewWidget
 {
+    /** The headline numbers render with the page instead of popping in after it. */
+    protected static bool $isLazy = false;
+
     protected ?string $pollingInterval = null;
 
     protected int|string|array $columnSpan = 'full';
+
+    protected function getColumns(): int|array
+    {
+        return ['default' => 1, 'sm' => 2, 'xl' => 4];
+    }
 
     protected function getStats(): array
     {
@@ -27,6 +35,7 @@ class AlumniStats extends StatsOverviewWidget
                 ->description('of 21 in Adamawa')
                 ->descriptionIcon(Heroicon::OutlinedMapPin),
             Stat::make('Universities', Number::format((clone $query)->whereNotNull('university')->distinct()->count('university')))
+                ->description('named in responses')
                 ->descriptionIcon(Heroicon::OutlinedBuildingLibrary),
             Stat::make('Scholarship years', ($years->min('scholarship_start_year') ?? '—').' – '.((clone $query)->max('scholarship_start_year') ?? '—'))
                 ->description('earliest to latest start year')

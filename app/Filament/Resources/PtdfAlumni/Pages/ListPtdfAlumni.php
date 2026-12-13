@@ -2,12 +2,15 @@
 
 namespace App\Filament\Resources\PtdfAlumni\Pages;
 
+use App\Filament\Exports\PtdfAlumniExporter;
 use App\Filament\Resources\PtdfAlumni\PtdfAlumniResource;
 use App\Filament\Resources\PtdfAlumni\Widgets\AlumniByLgaChart;
 use App\Filament\Resources\PtdfAlumni\Widgets\AlumniByYearChart;
 use App\Filament\Resources\PtdfAlumni\Widgets\AlumniStats;
 use App\Models\PtdfAlumniResponse;
+use App\Support\AdminLog;
 use Filament\Actions\Action;
+use Filament\Actions\ExportAction;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Icons\Heroicon;
 
@@ -23,6 +26,12 @@ class ListPtdfAlumni extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            ExportAction::make()
+                ->label('Export')
+                ->icon(Heroicon::OutlinedDocumentArrowDown)
+                ->color('gray')
+                ->exporter(PtdfAlumniExporter::class)
+                ->after(fn () => AdminLog::record('ptdf-alumni.exported', 'Exported PTDF alumni responses')),
             Action::make('openForm')
                 ->label('Open the form')
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
@@ -38,6 +47,6 @@ class ListPtdfAlumni extends ListRecords
 
     public function getHeaderWidgetsColumns(): int|array
     {
-        return 2;
+        return ['default' => 1, 'lg' => 2];
     }
 }

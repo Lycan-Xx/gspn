@@ -8,3 +8,11 @@
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
+
+/*
+ * The bulk-actions menu hides itself until rows are selected, but its wrapper still took a row
+ * of its own on phones, leaving an empty strip above the search box. Hide the wrapper too.
+ */
+.fi-ta-header-toolbar > .fi-ta-actions:not(:has(> :not([style*='display: none']))) {
+    display: none;
+}

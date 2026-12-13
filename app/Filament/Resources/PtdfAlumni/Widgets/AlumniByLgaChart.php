@@ -9,7 +9,7 @@ class AlumniByLgaChart extends BaseBarChart
 {
     protected ?string $heading = 'By local government';
 
-    protected bool $horizontal = true;
+    protected bool $horizontal = false;
 
     protected string $seriesLabel = 'Responses';
 

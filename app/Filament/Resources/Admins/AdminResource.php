@@ -13,6 +13,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -31,9 +32,9 @@ class AdminResource extends Resource
 
     protected static ?string $modelLabel = 'admin';
 
-    protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedShieldCheck;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
-    protected static string | UnitEnum | null $navigationGroup = 'Settings';
+    protected static string|UnitEnum|null $navigationGroup = 'Settings';
 
     protected static ?int $navigationSort = 20;
 
@@ -68,11 +69,11 @@ class AdminResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->searchable(),
-                TextColumn::make('email')->searchable(),
+                TextColumn::make('name')->searchable(['name', 'email'])->weight(FontWeight::Medium)
+                    ->description(fn (User $record) => $record->email),
                 TextColumn::make('role')->badge(),
                 TextColumn::make('status')->badge(),
-                TextColumn::make('last_login_at')->label('Last sign-in')->since()->placeholder('Never'),
+                TextColumn::make('last_login_at')->label('Last sign-in')->since()->placeholder('Never')->visibleFrom('md'),
             ])
             ->recordActions([
                 EditAction::make()

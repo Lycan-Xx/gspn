@@ -20,6 +20,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use UnitEnum;
 
 /**
  * Messages from the public contact form (spec §7.4 "Enquiries").
@@ -30,7 +31,9 @@ class EnquiryResource extends Resource
 
     protected static ?string $slug = 'enquiries';
 
-    protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedInbox;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInbox;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Network';
 
     protected static ?int $navigationSort = 2;
 
@@ -55,21 +58,22 @@ class EnquiryResource extends Resource
         return $table
             ->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('subject')->searchable()->weight(FontWeight::Medium)->limit(60)
+                TextColumn::make('subject')->searchable()->weight(FontWeight::Medium)->limit(60)->wrap()
                     ->description(fn (Enquiry $record) => $record->name.' · '.$record->email),
                 TextColumn::make('status')->badge(),
-                TextColumn::make('created_at')->label('Received')->since()->sortable(),
+                TextColumn::make('created_at')->label('Received')->since()->sortable()->visibleFrom('md'),
             ])
             ->filters([
                 SelectFilter::make('status')->options(EnquiryStatus::class)->default(EnquiryStatus::New->value),
             ])
             ->recordActions([
-                ViewAction::make(),
-                self::replyAction(),
+                ViewAction::make()->hiddenLabel()->tooltip('View'),
+                self::replyAction()->hiddenLabel()->tooltip('Reply'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([DeleteBulkAction::make()]),
             ])
+            ->paginated([25, 50, 100])
             ->emptyStateHeading('No enquiries')
             ->emptyStateDescription('Messages sent through the contact form appear here.');
     }
@@ -88,6 +92,16 @@ class EnquiryResource extends Resource
         $new = Enquiry::where('status', EnquiryStatus::New->value)->count();
 
         return $new > 0 ? (string) $new : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'New enquiries';
     }
 
     public static function getPages(): array

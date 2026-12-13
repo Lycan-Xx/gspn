@@ -6,6 +6,7 @@ use App\Enums\AccountStatus;
 use App\Enums\EnquiryStatus;
 use App\Enums\Role;
 use App\Enums\VerificationStatus;
+use App\Filament\Pages\Newsletter;
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Filament\Resources\Admins\AdminResource;
 use App\Filament\Resources\Admins\Pages\ManageAdmins;
@@ -308,5 +309,34 @@ class AdminPanelTest extends TestCase
         $this->assertTrue((bool) $invited->has_email_authentication);
         $this->assertNotNull($invited->email_verified_at);
         Notification::assertSentTo($invited, AdminInvitationNotification::class);
+    }
+
+    public function test_newsletter_section_is_listed_but_marked_in_development(): void
+    {
+        $this->actingAs($this->admin)->get('/admin')
+            ->assertOk()
+            ->assertSee('Newsletter')
+            ->assertSee('In development');
+
+        $this->actingAs($this->admin)->get('/admin/newsletter')
+            ->assertOk()
+            ->assertSee('Email newsletter')
+            ->assertSee('In development')
+            ->assertSee('Not available yet');
+
+        Livewire::actingAs($this->admin)->test(Newsletter::class)
+            ->assertActionDisabled('compose');
+
+        $member = MemberProfile::factory()->create()->user;
+        $this->actingAs($member)->get('/admin/newsletter')->assertForbidden();
+    }
+
+    public function test_list_pages_keep_export_beside_the_title(): void
+    {
+        MemberProfile::factory()->count(2)->create();
+
+        Livewire::actingAs($this->admin)->test(ListMembers::class)
+            ->assertActionVisible('export')
+            ->assertCanSeeTableRecords(MemberProfile::all());
     }
 }

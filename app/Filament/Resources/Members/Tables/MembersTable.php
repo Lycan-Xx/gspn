@@ -10,15 +10,16 @@ use App\Filament\Resources\Members\Actions\MemberActions;
 use App\Models\MemberProfile;
 use App\Support\AdminLog;
 use App\Support\Countries;
+use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\ExportAction;
 use Filament\Actions\ExportBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\FontWeight;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -29,6 +30,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Str;
 
 class MembersTable
 {
@@ -42,45 +44,52 @@ class MembersTable
                     ->searchable()
                     ->sortable()
                     ->weight(FontWeight::Medium)
-                    ->description(fn (MemberProfile $record) => $record->job_title),
+                    ->description(fn (MemberProfile $record) => Str::limit((string) $record->job_title, 36) ?: null)
+                    ->wrap(),
                 TextColumn::make('primary_sector')
                     ->label('Main sector')
                     ->state(fn (MemberProfile $record) => $record->primarySector()?->labelWithField())
                     ->wrap()
-                    ->limit(40),
+                    ->limit(40)
+                    ->visibleFrom('xl'),
                 TextColumn::make('country_code')
                     ->label('Lives in')
                     ->formatStateUsing(fn (?string $state) => Countries::name($state))
                     ->description(fn (MemberProfile $record) => $record->city)
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md'),
                 TextColumn::make('lga.name')
                     ->label('LGA')
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('xl'),
                 TextColumn::make('highest_qualification')
                     ->label('Qualification')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('experience_band')
                     ->label('Experience')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('verification_status')
                     ->label('Status')
                     ->badge()
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('sm'),
                 TextColumn::make('completeness')
                     ->label('Complete')
                     ->suffix('%')
                     ->numeric()
                     ->sortable()
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visibleFrom('2xl'),
                 IconColumn::make('contactable_by_gspn')
                     ->label('Contactable')
                     ->boolean()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->label('Registered')
                     ->date('j M Y')
                     ->sortable()
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visibleFrom('2xl'),
                 // Hidden but searchable, so the table search finds phones, titles and skills too
                 TextColumn::make('phone')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('job_title')->searchable()->toggleable(isToggledHiddenByDefault: true),
@@ -152,17 +161,14 @@ class MembersTable
                         ->when($data['from'] ?? null, fn (Builder $q, $date) => $q->whereDate('created_at', '>=', $date))
                         ->when($data['until'] ?? null, fn (Builder $q, $date) => $q->whereDate('created_at', '<=', $date))),
             ])
-            ->filtersLayout(FiltersLayout::AboveContentCollapsible)
-            ->filtersFormColumns(4)
-            ->headerActions([
-                ExportAction::make()
-                    ->label('Export')
-                    ->icon(Heroicon::OutlinedDocumentArrowDown)
-                    ->exporter(MemberExporter::class)
-                    ->after(fn () => AdminLog::record('members.exported', 'Exported the filtered member list')),
-            ])
+            // A slide-over keeps the twelve filters out of the way, so search, filters and columns
+            // share one toolbar row on every screen size.
+            ->filtersLayout(FiltersLayout::Modal)
+            ->filtersTriggerAction(fn (Action $action) => $action->slideOver()->label('Filters')->button()->color('gray'))
+            ->filtersFormColumns(['default' => 1, 'sm' => 2])
+            ->filtersFormWidth(Width::ThreeExtraLarge)
             ->recordActions([
-                ViewAction::make(),
+                ViewAction::make()->hiddenLabel()->tooltip('View'),
                 ActionGroup::make([
                     MemberActions::verify(),
                     MemberActions::requestCorrection(),

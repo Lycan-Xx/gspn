@@ -320,6 +320,7 @@ Protection: Turnstile, honeypot, rate limit 10 per hour per IP.
 **Settings (Super Admin):** sectors, contribution types, LGAs (rarely changed), admin users (invite by email; MFA required on first login), and the activity log (read-only).
 
 **Outreach [P2]**
+- **Until it is built:** the menu has an Outreach group with PTDF Alumni and a **Newsletter** page marked "In development" (added 13 Dec 2026). The page explains what is coming; its "New newsletter" button is disabled.
 - **Contacts:** a Filament Importer for CSV (`email` required; `first_name`, `last_name` optional). It lowercases and trims emails, skips invalid ones, and marks existing members as `registered` right away. It reports imported, skipped and duplicate counts.
 - After import, a queued job syncs each contact to Resend (Contacts API) and adds it to the **Invitees** segment.
 - When an invitee registers, a job moves their Resend contact from **Invitees** to **Members**. Members who opt into the newsletter are added to **Members** too.

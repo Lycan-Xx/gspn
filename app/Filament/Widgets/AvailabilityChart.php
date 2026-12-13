@@ -12,7 +12,9 @@ class AvailabilityChart extends BaseBarChart
 
     protected bool $horizontal = true;
 
-    protected int | string | array $columnSpan = 1;
+    protected ?string $maxHeight = '260px';
+
+    protected int|string|array $columnSpan = 'full';
 
     protected function series(): array
     {

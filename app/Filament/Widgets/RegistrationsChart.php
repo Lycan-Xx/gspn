@@ -9,6 +9,8 @@ class RegistrationsChart extends ChartWidget
 {
     protected static ?int $sort = 2;
 
+    protected int|string|array $columnSpan = ['default' => 'full', 'lg' => 3];
+
     protected ?string $heading = 'New registrations per week';
 
     protected ?string $pollingInterval = null;

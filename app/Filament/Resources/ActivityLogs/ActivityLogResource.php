@@ -27,9 +27,9 @@ class ActivityLogResource extends Resource
 
     protected static ?string $navigationLabel = 'Activity log';
 
-    protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
-    protected static string | UnitEnum | null $navigationGroup = 'Settings';
+    protected static string|UnitEnum|null $navigationGroup = 'Settings';
 
     protected static ?int $navigationSort = 30;
 
@@ -41,9 +41,9 @@ class ActivityLogResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('created_at')->label('When')->dateTime('j M Y, H:i')->sortable(),
-                TextColumn::make('causer.name')->label('Admin')->placeholder('System'),
+                TextColumn::make('causer.name')->label('Admin')->placeholder('System')->visibleFrom('md'),
                 TextColumn::make('description')->searchable()->wrap(),
-                TextColumn::make('event')->badge()->color('gray'),
+                TextColumn::make('event')->badge()->color('gray')->visibleFrom('lg'),
             ])
             ->filters([
                 SelectFilter::make('event')

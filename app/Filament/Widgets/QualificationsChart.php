@@ -9,11 +9,13 @@ class QualificationsChart extends ChartWidget
 {
     protected static ?int $sort = 5;
 
+    protected int|string|array $columnSpan = ['default' => 'full', 'lg' => 3];
+
     protected ?string $heading = 'Highest qualification';
 
     protected ?string $pollingInterval = null;
 
-    protected ?string $maxHeight = '320px';
+    protected ?string $maxHeight = '280px';
 
     protected function getType(): string
     {

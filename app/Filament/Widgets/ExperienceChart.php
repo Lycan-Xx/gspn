@@ -12,7 +12,7 @@ class ExperienceChart extends BaseBarChart
 
     protected bool $horizontal = false;
 
-    protected int | string | array $columnSpan = 1;
+    protected int|string|array $columnSpan = ['default' => 'full', 'lg' => 3];
 
     protected function series(): array
     {

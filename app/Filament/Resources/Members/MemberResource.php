@@ -15,6 +15,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use UnitEnum;
 
 /**
  * The core admin screen: search, filter, verify and export the network (spec §7.4).
@@ -30,7 +31,9 @@ class MemberResource extends Resource
 
     protected static ?string $pluralModelLabel = 'members';
 
-    protected static string | BackedEnum | null $navigationIcon = Heroicon::OutlinedUserGroup;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Network';
 
     protected static ?int $navigationSort = 1;
 
@@ -90,6 +93,11 @@ class MemberResource extends Resource
             ->count();
 
         return $pending > 0 ? (string) $pending : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
     }
 
     public static function getNavigationBadgeTooltip(): ?string

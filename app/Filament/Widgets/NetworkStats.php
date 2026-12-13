@@ -14,9 +14,18 @@ class NetworkStats extends StatsOverviewWidget
 {
     protected static ?int $sort = 1;
 
+    /** The headline numbers render with the page instead of popping in after it. */
+    protected static bool $isLazy = false;
+
     protected ?string $pollingInterval = null;
 
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
+
+    /** One per row on phones, two on tablets, all five in one row on wide screens. */
+    protected function getColumns(): int|array
+    {
+        return ['default' => 1, 'sm' => 2, 'xl' => 5];
+    }
 
     protected function getStats(): array
     {

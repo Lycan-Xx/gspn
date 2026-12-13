@@ -6,11 +6,10 @@ use App\Filament\Exports\PtdfAlumniExporter;
 use App\Filament\Resources\PtdfAlumni\Pages\ListPtdfAlumni;
 use App\Filament\Resources\PtdfAlumni\Pages\ViewPtdfAlumniResponse;
 use App\Models\PtdfAlumniResponse;
-use App\Support\AdminLog;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\ExportAction;
 use Filament\Actions\ExportBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\TextEntry;
@@ -23,6 +22,8 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
+use UnitEnum;
 
 /**
  * Answers to the "Adamawa PTDF Scholars Alumni" form at /ptdf-alumni. Kept apart from members:
@@ -42,7 +43,9 @@ class PtdfAlumniResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
 
-    protected static ?int $navigationSort = 3;
+    protected static string|UnitEnum|null $navigationGroup = 'Outreach';
+
+    protected static ?int $navigationSort = 1;
 
     private static function label(string $field): string
     {
@@ -76,22 +79,28 @@ class PtdfAlumniResource extends Resource
             ->columns([
                 TextColumn::make('full_name')->label(self::label('full_name'))
                     ->searchable()->sortable()->weight(FontWeight::Medium)
-                    ->description(fn (PtdfAlumniResponse $record) => collect([$record->position, $record->organisation])->filter()->implode(' · ') ?: null),
-                TextColumn::make('local_government')->label(self::label('local_government'))->sortable()->searchable()->placeholder('—'),
+                    ->description(fn (PtdfAlumniResponse $record) => Str::limit(collect([$record->position, $record->organisation])->filter()->implode(' · '), 40) ?: null)
+                    ->wrap(),
+                TextColumn::make('local_government')->label('LGA')->sortable()->searchable()->placeholder('—')
+                    ->visibleFrom('md'),
                 TextColumn::make('scholarship_year')->label('Scholarship year')
                     ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy('scholarship_start_year', $direction))
-                    ->placeholder('—'),
-                TextColumn::make('university')->label(self::label('university'))->sortable()->searchable()->limit(30)->placeholder('—'),
+                    ->limit(20)
+                    ->placeholder('—')
+                    ->visibleFrom('sm'),
+                TextColumn::make('university')->label(self::label('university'))->sortable()->searchable()->limit(24)->placeholder('—')
+                    ->visibleFrom('xl'),
                 TextColumn::make('course_of_study')->label(self::label('course_of_study'))->sortable()->searchable()->limit(30)->placeholder('—')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('area_of_specialization')->label('Specialization')->sortable()->searchable()->limit(30)->placeholder('—')
-                    ->toggleable(),
-                TextColumn::make('city_country')->label('City and country')->sortable()->searchable()->placeholder('—')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('city_country')->label('City and country')->sortable()->searchable()->limit(30)->placeholder('—')
+                    ->toggleable()
+                    ->visibleFrom('2xl'),
                 TextColumn::make('phone')->label(self::label('phone'))->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('email')->label(self::label('email'))->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('organisation')->label('Organisation')->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('created_at')->label('Submitted')->since()->sortable(),
+                TextColumn::make('created_at')->label('Submitted')->date('j M Y')->sortable()->visibleFrom('2xl'),
             ])
             ->searchPlaceholder('Search name, university, course, place, phone or email')
             ->filters([
@@ -106,15 +115,9 @@ class PtdfAlumniResource extends Resource
                     ->options(fn () => PtdfAlumniResponse::query()->whereNotNull('scholarship_start_year')
                         ->distinct()->orderBy('scholarship_start_year')->pluck('scholarship_start_year', 'scholarship_start_year')->all()),
             ])
-            ->headerActions([
-                ExportAction::make()
-                    ->label('Export')
-                    ->icon(Heroicon::OutlinedDocumentArrowDown)
-                    ->exporter(PtdfAlumniExporter::class)
-                    ->after(fn () => AdminLog::record('ptdf-alumni.exported', 'Exported PTDF alumni responses')),
-            ])
+            ->filtersTriggerAction(fn (Action $action) => $action->button()->label('Filters')->color('gray'))
             ->recordActions([
-                ViewAction::make(),
+                ViewAction::make()->hiddenLabel()->tooltip('View'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
@@ -122,6 +125,7 @@ class PtdfAlumniResource extends Resource
                     DeleteBulkAction::make(),
                 ]),
             ])
+            ->paginated([25, 50, 100])
             ->emptyStateHeading('No responses yet')
             ->emptyStateDescription('Answers to the '.PtdfAlumniResponse::TITLE.' form at '.url('/ptdf-alumni').' appear here.');
     }
@@ -131,6 +135,17 @@ class PtdfAlumniResource extends Resource
         $count = PtdfAlumniResponse::count();
 
         return $count > 0 ? (string) $count : null;
+    }
+
+    /** A plain total, so grey: green and amber badges mean something needs attention. */
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Responses received';
     }
 
     public static function getPages(): array
