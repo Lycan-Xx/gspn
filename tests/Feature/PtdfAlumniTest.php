@@ -148,4 +148,33 @@ class PtdfAlumniTest extends TestCase
 
         $this->actingAs($member)->get('/admin/ptdf-alumni')->assertForbidden();
     }
+
+    public function test_the_google_form_export_imports_once_and_tidies_sheet_quirks(): void
+    {
+        $csv = tempnam(sys_get_temp_dir(), 'ptdf').'.csv';
+        $header = 'Timestamp,Full Name,Local Government ,Scholarship Year e.g 2006 to 2007,University ,Course of Study ,'
+            .'Area of Specialization ,Short Professional Bio,Areas I can support TAG Movement ,Phone number ,Email,'
+            .'City and Country of Residence ,Current Organisation /Place of Work,Position/Rank';
+        file_put_contents($csv, implode("\n", [
+            $header,
+            '2026-06-04 17:59:05,Sadiq Umar ,GIREI ,2013-2014,Cranfield,MSc,Energy,,,8034484677,Sadiq@Yahoo.com,,,',
+            '2026-06-05 09:00:00,Sadiq Umar,Yola Soth,,Cranfield,MSc,Energy,,,08034484677,sadiq@yahoo.com,,,',
+        ]));
+
+        $this->artisan('ptdf:import', ['file' => $csv])->assertSuccessful();
+        $this->artisan('ptdf:import', ['file' => $csv])->expectsOutputToContain('Imported 0 responses; skipped 2.');
+
+        $this->assertSame(2, PtdfAlumniResponse::count());
+
+        $first = PtdfAlumniResponse::orderBy('created_at')->first();
+        $this->assertSame('Sadiq Umar', $first->full_name);
+        $this->assertSame('Girei', $first->local_government);
+        $this->assertSame('08034484677', $first->phone);
+        $this->assertSame('sadiq@yahoo.com', $first->email);
+        $this->assertSame(2013, $first->scholarship_start_year);
+        $this->assertSame('2026-06-04 16:59:05', $first->created_at->format('Y-m-d H:i:s'));
+        $this->assertSame('Yola South', PtdfAlumniResponse::latest()->first()->local_government);
+
+        unlink($csv);
+    }
 }
