@@ -214,11 +214,14 @@
                     <p class="mt-5 text-muted">Whatever your profession, there’s a place for it in the network.</p>
                 </div>
 
-                <ul class="mt-12 flex flex-wrap gap-3">
+                <ul class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                     @foreach ($sectors as $sector)
-                        <li class="chip">
-                            <x-dynamic-component :component="'lucide-'.($sector->icon ?: 'circle')" class="size-4 shrink-0 text-accent" stroke-width="1.75" />
-                            <span>{{ $sector->name }}</span>
+                        <li>
+                            <a href="#" class="sector-card {{ $sector->color['bg'] }} {{ $sector->color['border'] }} rounded-xl p-5 flex flex-col items-center gap-3 text-center transition-all duration-200 hover:translate-y-[-2px] hover:shadow-[0_4px_12px_-4px_rgb(6_33_30_/_0_/_0_/_0.10)] group block">
+                                <x-dynamic-component :component="'lucide-'.($sector->icon ?: 'circle')" class="size-6 shrink-0 {{ $sector->color['icon'] }} group-hover:scale-110 transition-transform duration-200" stroke-width="1.75" />
+                                <span class="font-semibold {{ $sector->color['text'] }} leading-snug">{{ $sector->name }}</span>
+                                <span class="text-xs text-muted/70">{{ $sector->member_count }} members</span>
+                            </a>
                         </li>
                     @endforeach
                 </ul>

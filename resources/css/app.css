@@ -209,6 +209,29 @@
         @apply inline-flex items-center gap-2.5 rounded-full border border-base-300/80 bg-base-100 px-4 py-2 text-[15px] leading-snug;
     }
 
+    /* Sector cards on the landing page — tactile hover, no decorative animation */
+    .sector-card {
+        @apply border border-base-300/60 bg-base-100;
+        display: block;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .sector-card:focus-visible {
+        @apply outline-2 outline-ochre-500 outline-offset-2;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sector-card {
+            transition: none !important;
+        }
+
+        .sector-card:hover {
+            transform: none !important;
+            box-shadow: none !important;
+        }
+    }
+
     .text-on-photo {
         text-shadow: 0 1px 18px rgb(6 33 30 / 0.45);
     }
