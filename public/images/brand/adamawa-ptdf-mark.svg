@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" aria-label="Adamawa PTDF Scholars &amp; Professionals Network Mark">
+  <defs>
+    <!-- Gadients & Effects -->
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF3B0" />
+      <stop offset="30%" stop-color="#D4AF37" />
+      <stop offset="70%" stop-color="#AA7C11" />
+      <stop offset="100%" stop-color="#F3E5AB" />
+    </linearGradient>
+    <linearGradient id="forest" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0F5A47" />
+      <stop offset="100%" stop-color="#083328" />
+    </linearGradient>
+    <radialGradient id="ring" cx="50%" cy="50%" r="50%">
+      <stop offset="70%" stop-color="#0F5A47" />
+      <stop offset="100%" stop-color="#072C23" />
+    </radialGradient>
+    
+    <!-- Path for curved upper text (Adamawa State) -->
+    <path id="upper-curve" d="M 50,256 A 206,206 0 0,1 462,256" fill="none" />
+    <!-- Path for curved lower text (PTDF Scholars &amp; Professionals) -->
+    <path id="lower-curve" d="M 462,256 A 206,206 0 0,1 50,256" fill="none" />
+  </defs>
+
+  <!-- Outer gold boundary border -->
+  <circle cx="256" cy="256" r="248" fill="url(#gold)" />
+  <!-- Inner boundary -->
+  <circle cx="256" cy="256" r="240" fill="#072C23" />
+  <circle cx="256" cy="256" r="236" fill="url(#forest)" />
+
+  <!-- Gold Ring -->
+  <circle cx="256" cy="256" r="172" fill="none" stroke="url(#gold)" stroke-width="4" />
+  <circle cx="256" cy="256" r="175" fill="none" stroke="#000" stroke-opacity="0.3" stroke-width="1" />
+
+  <!-- Text on upper curve -->
+  <text font-family="'Montserrat', 'Arial Black', sans-serif" font-weight="900" font-size="34" letter-spacing="4" fill="url(#gold)">
+    <textPath href="#upper-curve" startOffset="50%" text-anchor="middle">
+      ADAMAWA STATE
+    </textPath>
+  </text>
+
+  <!-- Text on lower curve -->
+  <text font-family="'Montserrat', 'Arial', sans-serif" font-weight="700" font-size="22" letter-spacing="3.5" fill="#FFFFFF">
+    <textPath href="#lower-curve" startOffset="50%" text-anchor="middle">
+      • SCHOLARS &amp; PROFESSIONALS •
+    </textPath>
+  </text>
+
+  <!-- Central Crest / Badge Shield -->
+  <g transform="translate(141, 141)">
+    <!-- Central Circle (diameter ~230) -->
+    <circle cx="115" cy="115" r="105" fill="url(#forest)" stroke="url(#gold)" stroke-width="5" />
+    <circle cx="115" cy="115" r="99" fill="none" stroke="url(#gold)" stroke-dasharray="3,3" stroke-width="1" />
+    
+    <!-- Central shield / design -->
+    <path d="M 115 28 C 115 28 50 40 50 110 C 50 170 115 198 115 198 C 115 198 180 170 180 110 C 180 40 115 28 115 28 Z" fill="#083B30" stroke="url(#gold)" stroke-width="3" />
+    
+    <!-- Shield Content -->
+    <!-- Torch (Education & Enlightenment) -->
+    <g transform="translate(98, 48)">
+      <!-- Gold flame -->
+      <path d="M17 1 C25 8 26 18 17 26 C13 22 13 18 15 14 C12 18 9 20 9 25 C3 16 9 5 17 1" fill="#FF8C00" />
+      <path d="M17 5 C21 10 22 16 17 22 C15 19 15 16 16 13 C14 16 12 18 12 21 C8 15 12 8 17 5" fill="#FFD700" />
+      <!-- Torch Handle -->
+      <path d="M14 26 L20 26 L18 42 L16 42 Z" fill="url(#gold)" />
+      <path d="M11 25 L23 25 L21 28 L13 28 Z" fill="url(#gold)" />
+      <circle cx="17" cy="45" r="2.5" fill="url(#gold)" />
+    </g>
+
+    <!-- Gears (PTDF - Engineering, Petroleum, Tech) -->
+    <g transform="translate(62, 105)" stroke="url(#gold)" stroke-width="1.5" fill="none">
+      <!-- Left gear -->
+      <path d="M 15 5 L 18 2 L 21 5 L 24 4 L 25 8 L 29 8 L 28 12 L 31 13 L 29 16 L 31 18 L 28 20 L 28 24 L 24 23 L 22 26 L 18 24 L 15 25 L 14 21 L 10 20 L 11 16 L 9 14 L 11 11 L 11 7 Z" fill="#083B30" transform="scale(0.8)" />
+      <circle cx="16" cy="12" r="4" fill="#083B30" />
+    </g>
+    <g transform="translate(138, 105)" stroke="url(#gold)" stroke-width="1.5" fill="none">
+      <!-- Right gear -->
+      <path d="M 15 5 L 18 2 L 21 5 L 24 4 L 25 8 L 29 8 L 28 12 L 31 13 L 29 16 L 31 18 L 28 20 L 28 24 L 24 23 L 22 26 L 18 24 L 15 25 L 14 21 L 10 20 L 11 16 L 9 14 L 11 11 L 11 7 Z" fill="#083B30" transform="scale(0.8)" />
+      <circle cx="16" cy="12" r="4" fill="#083B30" />
+    </g>
+
+    <!-- Open Book (Scholarship) -->
+    <g transform="translate(75, 138)" fill="url(#gold)">
+      <!-- Left page -->
+      <path d="M 40 16 C 25 10 10 16 0 18 L 0 5 C 10 3 25 -3 40 5 Z" />
+      <!-- Right page -->
+      <path d="M 40 16 C 55 10 70 16 80 18 L 80 5 C 70 3 55 -3 40 5 Z" />
+      <!-- Book spine/details -->
+      <rect x="39" y="5" width="2" height="13" fill="#6A4E0B" />
+      <path d="M 10 6 L 35 1 M 10 9 L 35 4 M 10 12 L 35 7" stroke="#083B30" stroke-width="1" />
+      <path d="M 70 6 L 45 1 M 70 9 L 45 4 M 70 12 L 45 7" stroke="#083B30" stroke-width="1" />
+    </g>
+
+    <!-- Little Gold Stars of Excellence & Unity -->
+    <path d="M115 112 L116.5 115 L120 115.5 L117.5 118 L118 121.5 L115 120 L112 121.5 L112.5 118 L110 115.5 L113.5 115 Z" fill="url(#gold)" />
+  </g>
+
+  <!-- Decorative Laurel Wreath Border inside outer text path -->
+  <!-- Left Side Garland -->
+  <g transform="translate(68, 160)" fill="url(#gold)" opacity="0.85">
+    <path d="M10,0 C5,5 2,15 5,20 C10,18 12,10 10,0 Z" transform="rotate(-35, 10, 0)" />
+    <path d="M8,30 C3,35 0,45 3,50 C8,48 10,40 8,30 Z" transform="rotate(-30, 8, 30)" />
+    <path d="M10,60 C5,65 2,75 5,80 C10,78 12,70 10,60 Z" transform="rotate(-25, 10, 60)" />
+    <path d="M15,90 C10,95 7,105 10,110 C15,108 17,100 15,90 Z" transform="rotate(-20, 15, 90)" />
+    <path d="M22,120 C17,125 14,135 17,140 C22,138 24,130 22,120 Z" transform="rotate(-15, 22, 120)" />
+    <path d="M30,150 C25,155 22,165 25,170 C30,168 32,160 30,150 Z" transform="rotate(-10, 30, 150)" />
+    <path d="M41,180 C36,185 33,195 36,200 C41,198 43,190 41,180 Z" transform="rotate(-5, 41, 180)" />
+  </g>
+
+  <!-- Right Side Garland -->
+  <g transform="translate(422, 160)" fill="url(#gold)" opacity="0.85">
+    <path d="M-10,0 C-5,5 -2,15 -5,20 C-10,18 -12,10 -10,0 Z" transform="rotate(35, -10, 0)" />
+    <path d="M-8,30 C-3,35 0,45 -3,50 C-8,48 -10,40 -8,30 Z" transform="rotate(30, -8, 30)" />
+    <path d="M-10,60 C-5,65 -2,75 -5,80 C-10,78 -12,70 -10,60 Z" transform="rotate(25, -10, 60)" />
+    <path d="M-15,90 C-10,95 -7,105 -10,110 C-15,108 -17,100 -15,90 Z" transform="rotate(20, -15, 90)" />
+    <path d="M-22,120 C-17,125 -14,135 -17,140 C-22,138 -24,130 -22,120 Z" transform="rotate(15, -22, 120)" />
+    <path d="M-30,150 C-25,155 -22,165 -25,170 C-30,168 -32,160 -30,150 Z" transform="rotate(10, -30, 150)" />
+    <path d="M-41,180 C-36,185 -33,195 -36,200 C-41,198 -43,190 -41,180 Z" transform="rotate(5, -41, 180)" />
+  </g>
+</svg>
