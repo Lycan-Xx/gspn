@@ -12,9 +12,9 @@
 
 return [
 
-    'name' => 'Global Scholars & Professionals Network',
+    'name' => 'Adamawa PTDF Scholars and Professionals',
 
-    'short_name' => 'GSPN',
+    'short_name' => 'APSP',
 
     'tagline' => 'Connecting Minds, Expertise and Opportunities',
 

@@ -1,6 +1,6 @@
 /*
  * GSPN — public site and member area styles.
- * Tailwind CSS 4 + daisyUI 5 with the single "gspn" theme (spec §9).
+ * Tailwind CSS 4 + daisyUI 5 with the single "adamawa-ptdf" theme (spec §9).
  * The Filament admin panel has its own stylesheet: resources/css/filament/admin/theme.css.
  */
 
@@ -29,7 +29,7 @@
 }
 
 @plugin 'daisyui/theme' {
-    name: 'gspn';
+    name: 'adamawa-ptdf';
     default: true;
     prefersdark: false;
     color-scheme: light;

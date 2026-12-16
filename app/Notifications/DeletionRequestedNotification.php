@@ -37,7 +37,7 @@ class DeletionRequestedNotification extends Notification implements ShouldQueue
 
         return (new MailMessage)
             ->subject('We received your request to delete your account')
-            ->line('We’ve received your request to withdraw consent and delete your Global Scholars & Professionals Network account.')
+            ->line('We’ve received your request to withdraw consent and delete your Adamawa PTDF Scholars and Professionals account.')
             ->line('An administrator will delete your profile, uploads and contact records within 30 days. You don’t need to do anything else.')
             ->line('If you didn’t make this request, reply to this email straight away.');
     }

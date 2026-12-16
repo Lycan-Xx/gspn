@@ -1,12 +1,12 @@
 <x-layouts.public
     title="About"
-    description="Why the Global Scholars & Professionals Network exists, who it serves, how professionals take part, and how it protects members’ data."
+    description="Why Adamawa PTDF Scholars and Professionals exists, who it serves, how professionals take part, and how it protects members’ data."
 >
     <section class="section pt-12 md:pt-20">
         <div class="container-page">
             <div class="measure">
                 <p class="eyebrow">About us</p>
-                <h1 class="mt-5 text-[2.5rem] leading-[1.1] md:text-[3.5rem]">The Global Scholars &amp; Professionals Network</h1>
+                <h1 class="mt-5 text-[2.5rem] leading-[1.1] md:text-[3.5rem]">Adamawa PTDF Scholars and Professionals</h1>
                 <p class="mt-6 text-lg text-muted md:text-xl">
                     The network identifies, documents and connects Adamawa indigenes living outside
                     the state, in other parts of Nigeria and abroad, together with those who studied abroad and have returned home.

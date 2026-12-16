@@ -1,6 +1,6 @@
 <x-layouts.public
     title="Register your profile"
-    description="Join the Global Scholars & Professionals Network. Registration takes about a minute; you can complete your profile afterwards, at your own pace."
+    description="Join Adamawa PTDF Scholars and Professionals. Registration takes about a minute; you can complete your profile afterwards, at your own pace."
 >
     <section class="section pt-12 md:pt-20">
         <div class="container-page grid gap-14 lg:grid-cols-[1fr_1.6fr] lg:gap-20">

@@ -17,7 +17,7 @@ enum ConsentType: string implements HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::DataProcessing => 'Processing of my data by the Global Scholars & Professionals Network',
+            self::DataProcessing => 'Processing of my data by Adamawa PTDF Scholars and Professionals',
             self::ContactByGspn => 'The network may contact me about opportunities',
             self::Newsletter => 'Updates and newsletter from the network',
             self::ShareWithPartners => 'Share my profile with approved partner organisations',

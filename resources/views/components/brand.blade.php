@@ -1,5 +1,5 @@
 @props(['tone' => 'default', 'size' => 'md'])
-{{-- Brand lockup: the GSPN mark with the name written in full beside it, as live text so it stays
+{{-- Brand lockup: the Adamawa PTDF mark with the name written in full beside it, as live text so it stays
      readable at header size. tone: default (green, on light) | light (white, on photos and dark bands).
      size: md (headers) | lg (footer). --}}
 @php
@@ -15,7 +15,7 @@
 @endphp
 <span {{ $attributes->merge(['class' => 'flex items-center gap-3 md:gap-3.5']) }}>
     <img
-        src="{{ asset($light ? 'images/brand/gspn-wordmark-light.svg' : 'images/brand/gspn-wordmark.svg') }}"
+        src="{{ asset($light ? 'images/brand/adamawa-ptdf-wordmark-light.svg' : 'images/brand/adamawa-ptdf-wordmark.svg') }}"
         alt=""
         width="112"
         height="54"
@@ -26,5 +26,5 @@
         $text,
         'border-white/30 text-white' => $light,
         'border-base-300 text-primary' => ! $light,
-    ])>Global Scholars &amp;<br>Professionals Network</span>
+    ])>Adamawa PTDF<br>Scholars and Professionals</span>
 </span>

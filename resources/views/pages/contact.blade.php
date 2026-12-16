@@ -1,6 +1,6 @@
 <x-layouts.public
     title="Contact"
-    description="Get in touch with the Global Scholars & Professionals Network about the network, a need for expertise, or your data."
+    description="Get in touch with Adamawa PTDF Scholars and Professionals about the network, a need for expertise, or your data."
 >
     <x-slot:head>
         @if (\App\Rules\Turnstile::enabled())

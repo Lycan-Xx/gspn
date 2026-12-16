@@ -1,6 +1,6 @@
 <x-layouts.public
     header-tone="overlay"
-    description="The Global Scholars & Professionals Network brings together scholars and professionals of Adamawa origin worldwide. Register your expertise so home can find its own experts before it looks elsewhere."
+    description="Adamawa PTDF Scholars and Professionals brings together scholars and professionals of Adamawa origin worldwide. Register your expertise so home can find its own experts before it looks elsewhere."
 >
     <x-slot:head>
         <script type="application/ld+json">
@@ -12,7 +12,7 @@
                         'name' => config('gspn.name'),
                         'alternateName' => 'GSPN',
                         'url' => url('/'),
-                        'logo' => asset('images/brand/gspn-mark.svg'),
+                        'logo' => asset('images/brand/adamawa-ptdf-mark.svg'),
                         'slogan' => config('gspn.tagline'),
                     ],
                     [
@@ -153,7 +153,7 @@
                     it should be able to find its own people first, before it looks elsewhere.
                 </p>
                 <p class="mt-4 text-muted">
-                    The Global Scholars &amp; Professionals Network is the place where that expertise is recorded, kept up to date, and called upon when it matters.
+                    Adamawa PTDF Scholars and Professionals is the place where that expertise is recorded, kept up to date, and called upon when it matters.
                 </p>
             </div>
 

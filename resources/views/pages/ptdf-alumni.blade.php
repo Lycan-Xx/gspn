@@ -94,7 +94,7 @@
                         <div>
                             <label class="flex items-start gap-3 text-[15px]">
                                 <input type="checkbox" name="consent" value="1" @checked(old('consent')) class="checkbox checkbox-primary mt-0.5">
-                                <span>I agree that the Global Scholars &amp; Professionals Network may store these details and contact me about the Adamawa PTDF Scholars Alumni. <a href="{{ route('privacy') }}" class="link-quiet">Privacy policy</a></span>
+                                <span>I agree that Adamawa PTDF Scholars and Professionals may store these details and contact me about the Adamawa PTDF Scholars Alumni. <a href="{{ route('privacy') }}" class="link-quiet">Privacy policy</a></span>
                             </label>
                             @error('consent') <p class="mt-1 text-sm text-error" role="alert">{{ $message }}</p> @enderror
                         </div>

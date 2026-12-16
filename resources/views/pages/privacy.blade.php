@@ -6,7 +6,7 @@
 
 <x-layouts.public
     title="Privacy policy"
-    description="How the Global Scholars & Professionals Network collects, uses, stores and protects members’ personal data under the Nigeria Data Protection Act 2023."
+    description="How Adamawa PTDF Scholars and Professionals collects, uses, stores and protects members’ personal data under the Nigeria Data Protection Act 2023."
 >
     <article class="section pt-12 md:pt-20">
         <div class="container-page">
@@ -14,7 +14,7 @@
                 <p class="eyebrow">Privacy policy</p>
                 <h1 class="mt-5 text-[2.5rem] leading-[1.1] md:text-[3.25rem]">How we look after your data</h1>
                 <p class="mt-6 text-lg text-muted">
-                    This policy explains what personal data the Global Scholars &amp; Professionals Network collects, why, who can see it,
+                    This policy explains what personal data Adamawa PTDF Scholars and Professionals collects, why, who can see it,
                     how long we keep it, and the rights you have under the Nigeria Data Protection Act 2023 (NDPA).
                 </p>
 

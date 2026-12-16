@@ -61,7 +61,7 @@ class AdminPanelProvider extends PanelProvider
                 isRequired: fn (): bool => (bool) config('gspn.require_email_verification'),
             )
             ->brandName(config('gspn.name'))
-            ->brandLogo(fn () => asset('images/brand/gspn-wordmark.svg'))
+            ->brandLogo(fn () => asset('images/brand/adamawa-ptdf-wordmark.svg'))
             ->brandLogoHeight('2rem')
             ->favicon(fn () => asset('favicon.svg'))
             // The public site's own green and ochre scales, so buttons are GSPN green (#0F4C45 at 600)

@@ -9,7 +9,7 @@
 @php
     $siteName = config('gspn.name');
     $fullTitle = $title ? $title.' · '.$siteName : $siteName.' · '.config('gspn.tagline');
-    $description ??= 'The Global Scholars & Professionals Network connects professionals of Adamawa origin, at home and abroad, with opportunities to contribute their expertise.';
+    $description ??= 'Adamawa PTDF Scholars and Professionals connects professionals of Adamawa origin, at home and abroad, with opportunities to contribute their expertise.';
     $canonical = url()->current();
     $image = $image ? url($image) : asset('images/og-default.png');
 @endphp

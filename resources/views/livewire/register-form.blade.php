@@ -61,7 +61,7 @@
         <label class="flex cursor-pointer items-start gap-3 text-[15px]">
             <input type="checkbox" wire:model="consent_data_processing" class="checkbox checkbox-primary checkbox-sm mt-0.5">
             <span>
-                I agree that the Global Scholars &amp; Professionals Network may store and process the information I provide to build the network, as described in the
+                I agree that Adamawa PTDF Scholars and Professionals may store and process the information I provide to build the network, as described in the
                 <a href="{{ route('privacy') }}" target="_blank" class="link-quiet">privacy policy</a>. <span class="text-hint">(required)</span>
             </span>
         </label>

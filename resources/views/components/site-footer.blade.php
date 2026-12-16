@@ -19,7 +19,7 @@
         </div>
 
         <div class="mt-14 flex flex-col gap-2 border-t border-neutral-content/15 pt-6 text-sm text-neutral-content/60 md:flex-row md:justify-between">
-            <p>© {{ now()->year }} Global Scholars &amp; Professionals Network</p>
+            <p>© {{ now()->year }} Adamawa PTDF Scholars and Professionals</p>
             <p>Your contact details are never made public.</p>
         </div>
 

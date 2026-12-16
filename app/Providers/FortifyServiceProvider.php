@@ -106,7 +106,7 @@ class FortifyServiceProvider extends ServiceProvider
             return (new MailMessage)
                 ->subject('Confirm your email')
                 ->greeting('One quick step.')
-                ->line('Please confirm your email address to activate your profile on the Global Scholars & Professionals Network.')
+                ->line('Please confirm your email address to activate your profile on Adamawa PTDF Scholars and Professionals.')
                 ->action('Confirm my email', $url)
                 ->line('This link expires in 60 minutes. If you didn’t register with us, you can ignore this email.');
         });

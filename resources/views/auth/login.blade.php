@@ -1,5 +1,5 @@
 <x-layouts.public title="Sign in" noindex>
-    <x-auth-card title="Welcome back" subtitle="Sign in to update your profile on the Global Scholars &amp; Professionals Network.">
+        <x-auth-card title="Welcome back" subtitle="Sign in to update your profile on Adamawa PTDF Scholars and Professionals.">
         @if (session('status'))
             <div class="mb-6 rounded-box border border-green-200 bg-green-50 p-4 text-[15px] text-green-800" role="status">{{ session('status') }}</div>
         @endif

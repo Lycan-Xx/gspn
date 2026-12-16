@@ -10,7 +10,7 @@
     ];
 @endphp
 <!DOCTYPE html>
-<html lang="en" data-theme="gspn">
+<html lang="en" data-theme="adamawa-ptdf">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
