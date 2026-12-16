@@ -10,7 +10,7 @@
                     [
                         '@type' => 'Organization',
                         'name' => config('gspn.name'),
-                        'alternateName' => 'GSPN',
+                        'alternateName' => config('gspn.short_name'),
                         'url' => url('/'),
                         'logo' => asset('images/brand/adamawa-ptdf-mark.svg'),
                         'slogan' => config('gspn.tagline'),
@@ -18,7 +18,7 @@
                     [
                         '@type' => 'WebSite',
                         'name' => config('gspn.name'),
-                        'alternateName' => 'GSPN',
+                        'alternateName' => config('gspn.short_name'),
                         'url' => url('/'),
                     ],
                 ],
