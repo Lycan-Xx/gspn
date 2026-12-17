@@ -1,0 +1,17 @@
+{
+  "name": "Adamawa PTDF Scholars and Professionals",
+  "short_name": "APSP",
+  "description": "Connecting scholars and professionals of Adamawa origin worldwide.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F4C45",
+  "theme_color": "#0F4C45",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
