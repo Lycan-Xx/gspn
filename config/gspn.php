@@ -21,8 +21,8 @@ return [
     // Inbox that receives contact-form enquiries and admin alerts
     'admin_inbox' => env('GSPN_ADMIN_INBOX'),
 
-    // Legal owner of GSPN, named as data controller in the privacy policy (open item #2 in the spec)
-    'data_controller' => env('GSPN_DATA_CONTROLLER', '[GSPN legal owner name]'),
+    // Legal owner of the network, named as data controller in the privacy policy (open item #2 in the spec)
+    'data_controller' => env('GSPN_DATA_CONTROLLER', '[Adamawa PTDF legal owner name]'),
 
     // Address for privacy requests shown on /privacy
     'privacy_email' => env('GSPN_PRIVACY_EMAIL', env('GSPN_ADMIN_INBOX', 'privacy@example.com')),
@@ -40,7 +40,7 @@ return [
 
     // First Super Admin, created by the SuperAdminSeeder
     'super_admin' => [
-        'name' => env('GSPN_SUPER_ADMIN_NAME', 'GSPN Admin'),
+        'name' => env('GSPN_SUPER_ADMIN_NAME', 'APSP Admin'),
         'email' => env('GSPN_SUPER_ADMIN_EMAIL'),
         'password' => env('GSPN_SUPER_ADMIN_PASSWORD'),
     ],
