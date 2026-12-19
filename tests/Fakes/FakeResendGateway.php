@@ -31,6 +31,8 @@ class FakeResendGateway implements ResendGateway
     /** @var list<string> */
     public array $verifiedPayloads = [];
 
+    public bool $failBroadcasts = false;
+
     private int $nextContact = 1;
 
     private int $nextSegment = 1;
@@ -151,6 +153,10 @@ class FakeResendGateway implements ResendGateway
 
     public function createBroadcast(array $parameters): string
     {
+        if ($this->failBroadcasts) {
+            throw new \RuntimeException('Resend is down for maintenance.');
+        }
+
         $this->broadcasts[] = $parameters;
 
         return 'broadcast_'.count($this->broadcasts);

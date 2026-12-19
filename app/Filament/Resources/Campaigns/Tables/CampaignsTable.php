@@ -6,6 +6,7 @@ use App\Enums\CampaignStatus;
 use App\Filament\Resources\Campaigns\Actions\CampaignActions;
 use App\Filament\Resources\Campaigns\Schemas\CampaignForm;
 use App\Models\Campaign;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
@@ -66,7 +67,13 @@ class CampaignsTable
             ->recordActions([
                 ViewAction::make()->hiddenLabel()->tooltip('View'),
                 CampaignActions::edit()->hiddenLabel()->tooltip('Edit'),
+                CampaignActions::sendNow()->hiddenLabel()->tooltip(fn (Campaign $record) => $record->status === CampaignStatus::Failed ? 'Retry send' : 'Send now'),
+                CampaignActions::schedule()->hiddenLabel()->tooltip('Schedule'),
                 CampaignActions::sendTest()->hiddenLabel()->tooltip('Send test'),
+                DeleteAction::make()
+                    ->hiddenLabel()
+                    ->tooltip('Delete')
+                    ->visible(fn (Campaign $record) => $record->isEditable()),
             ])
             ->emptyStateHeading('No campaigns yet')
             ->emptyStateDescription('Write an invitation or newsletter and send it to your contacts.')

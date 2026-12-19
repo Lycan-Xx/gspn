@@ -14,6 +14,11 @@ class ListCampaigns extends ListRecords
 {
     protected static string $resource = CampaignResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return CampaignResource::sendingNotice() ?? 'Write an invitation or newsletter and send it to opted-in members or your invitee list.';
+    }
+
     protected function getHeaderActions(): array
     {
         return [

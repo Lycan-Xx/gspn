@@ -10,6 +10,7 @@ use App\Filament\Resources\Campaigns\Schemas\CampaignForm;
 use App\Filament\Resources\Campaigns\Schemas\CampaignInfolist;
 use App\Filament\Resources\Campaigns\Tables\CampaignsTable;
 use App\Models\Campaign;
+use App\Support\Resend\ResendGateway;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -57,6 +58,18 @@ class CampaignResource extends Resource
     public static function getRecordTitle(?Model $record): string
     {
         return $record?->subject ?? 'Campaign';
+    }
+
+    /**
+     * Shown on campaign pages until Resend sending is configured (setup mode).
+     */
+    public static function sendingNotice(): ?string
+    {
+        if (app(ResendGateway::class)->sendingEnabled()) {
+            return null;
+        }
+
+        return 'Sending is not switched on yet. Add RESEND_API_KEY and a verified sending domain in .env, then run php artisan newsletter:setup. You can still write campaigns, import contacts and send tests.';
     }
 
     public static function getPages(): array

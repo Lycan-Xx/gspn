@@ -21,8 +21,10 @@ class ViewCampaign extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make()->visible(fn (Campaign $record) => $record->isEditable()),
+            CampaignActions::sendNow(),
+            CampaignActions::schedule(),
             CampaignActions::sendTest(),
+            EditAction::make()->visible(fn (Campaign $record) => $record->isEditable()),
         ];
     }
 }

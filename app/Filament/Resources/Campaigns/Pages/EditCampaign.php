@@ -11,6 +11,11 @@ class EditCampaign extends EditRecord
 {
     protected static string $resource = CampaignResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return CampaignResource::sendingNotice();
+    }
+
     public function mount(int|string $record): void
     {
         parent::mount($record);
@@ -22,6 +27,8 @@ class EditCampaign extends EditRecord
     {
         return [
             ViewAction::make(),
+            CampaignActions::sendNow(),
+            CampaignActions::schedule(),
             CampaignActions::sendTest(),
         ];
     }
