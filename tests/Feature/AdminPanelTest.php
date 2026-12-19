@@ -6,10 +6,10 @@ use App\Enums\AccountStatus;
 use App\Enums\EnquiryStatus;
 use App\Enums\Role;
 use App\Enums\VerificationStatus;
-use App\Filament\Pages\Newsletter;
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Filament\Resources\Admins\AdminResource;
 use App\Filament\Resources\Admins\Pages\ManageAdmins;
+use App\Filament\Resources\Campaigns\CampaignResource;
 use App\Filament\Resources\ContributionTypes\ContributionTypeResource;
 use App\Filament\Resources\Enquiries\EnquiryResource;
 use App\Filament\Resources\Enquiries\Pages\ViewEnquiry;
@@ -311,24 +311,20 @@ class AdminPanelTest extends TestCase
         Notification::assertSentTo($invited, AdminInvitationNotification::class);
     }
 
-    public function test_newsletter_section_is_listed_but_marked_in_development(): void
+    public function test_outreach_section_lists_campaigns_instead_of_the_old_newsletter_placeholder(): void
     {
         $this->actingAs($this->admin)->get('/admin')
             ->assertOk()
-            ->assertSee('Newsletter')
-            ->assertSee('In development');
+            ->assertSee('Outreach')
+            ->assertSee('Campaigns')
+            ->assertSee('Contacts')
+            ->assertDontSee('In development');
 
-        $this->actingAs($this->admin)->get('/admin/newsletter')
-            ->assertOk()
-            ->assertSee('Email newsletter')
-            ->assertSee('In development')
-            ->assertSee('Not available yet');
-
-        Livewire::actingAs($this->admin)->test(Newsletter::class)
-            ->assertActionDisabled('compose');
+        $this->actingAs($this->admin)->get('/admin/newsletter')->assertNotFound();
+        $this->actingAs($this->admin)->get(CampaignResource::getUrl('index'))->assertOk();
 
         $member = MemberProfile::factory()->create()->user;
-        $this->actingAs($member)->get('/admin/newsletter')->assertForbidden();
+        $this->actingAs($member)->get(CampaignResource::getUrl('index'))->assertForbidden();
     }
 
     public function test_list_pages_keep_export_beside_the_title(): void
