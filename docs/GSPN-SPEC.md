@@ -319,18 +319,18 @@ Protection: Turnstile, honeypot, rate limit 10 per hour per IP.
 
 **Settings (Super Admin):** sectors, contribution types, LGAs (rarely changed), admin users (invite by email; MFA required on first login), and the activity log (read-only).
 
-**Outreach [P2]**
-- **Until it is built:** the menu has an Outreach group with PTDF Alumni and a **Newsletter** page marked "In development" (added 13 Dec 2026). The page explains what is coming; its "New newsletter" button is disabled.
+**Outreach [P2]** — built 19 Dec 2026: **Contacts** and **Campaigns** live under the Outreach group in `/admin` (next to PTDF Alumni).
+- **Works before the sending domain is verified:** contacts can be imported, campaigns written and test sends sent through the configured mailer while `MAIL_MAILER=log`. Send and Schedule stay disabled with an explanation until `RESEND_API_KEY` is set and `MAIL_FROM_ADDRESS` is on a verified domain; `newsletter:setup` creates the Resend segments.
 - **Contacts:** a Filament Importer for CSV (`email` required; `first_name`, `last_name` optional). It lowercases and trims emails, skips invalid ones, and marks existing members as `registered` right away. It reports imported, skipped and duplicate counts.
 - After import, a queued job syncs each contact to Resend (Contacts API) and adds it to the **Invitees** segment.
 - When an invitee registers, a job moves their Resend contact from **Invitees** to **Members**. Members who opt into the newsletter are added to **Members** too.
-- **Campaigns:** a create / edit form (subject, preview text, rich body, audience). "Send test" goes to the admin's own email. "Send" creates a Resend Broadcast to the segment.
+- **Campaigns:** a create / edit form (subject, preview text, rich body, audience). "Send test" goes to the admin's own email. "Send" creates a Resend Broadcast to the segment; it can be scheduled for a later time. Failed sends keep the error and can be retried.
   - Audience `invitees` = Invitees segment (people not yet registered).
   - Audience `members` = Members segment.
-  - Audience `filtered` (members by sector / country / LGA) creates a one-off segment, adds the matching contacts, then broadcasts. **[P2 stretch: cut first if time is short.]**
-- Every broadcast body includes `{{{RESEND_UNSUBSCRIBE_URL}}}`. A footer template is added automatically, so admins can't forget it.
-- **Unsubscribes and bounces:** a Resend webhook updates `contacts.status` and the member's `newsletter_opt_in`. Fallback: a nightly scheduled sync of unsubscribed contacts via the Contacts API.
-- Invitation tracking: the contacts table shows status chips and counts for imported, invited, registered, unsubscribed and bounced.
+  - Audience `filtered` (members by sector / country / LGA) clears and refills a reusable **Filtered** segment just before broadcasting. Resend Free allows three segments, so this is one shared segment rather than one per send. **[P2 stretch: cut first if time is short.]**
+- Every broadcast body includes `{{{RESEND_UNSUBSCRIBE_URL}}}`. A footer template is added automatically, so admins can't forget it. Invitation campaigns append the registration link and CTA.
+- **Unsubscribes and bounces:** a Resend webhook (`POST /webhooks/resend`, Svix signature verified) updates `contacts.status` and, for a linked member who was opted in, withdraws `newsletter_opt_in` with an append-only consent record. Bounces and complaints suppress the contact; temporary bounces are ignored. Fallback: a nightly scheduled `newsletter:reconcile` sync of unsubscribed contacts via the Contacts API (missed webhooks).
+- Invitation tracking: the contacts table shows status chips and counts for imported, invited, registered, unsubscribed and bounced/complained.
 
 ### 7.5 Transactional emails [P1]
 

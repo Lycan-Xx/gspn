@@ -4,7 +4,7 @@ Read this first when picking the project up in a new session. It records what ha
 built, why things are the way they are, and what is left. `docs/GSPN-SPEC.md` is still the
 source of truth for behaviour; `CLAUDE.md` has the short coding guide.
 
-Last updated: 4 December 2026.
+Last updated: 19 December 2026.
 
 ---
 
@@ -52,7 +52,7 @@ Last updated: 4 December 2026.
 | Public UI | Tailwind 4 + daisyUI 5 (custom `gspn` theme), fonts Fraunces + Inter (fontsource), Lucide icons (`<x-lucide-name/>`) |
 | Audit log | spatie/laravel-activitylog v5 via `App\Support\AdminLog::record()` |
 | Database | PostgreSQL on Neon (production, and a free `gspn-staging` project for staging), SQLite locally |
-| Mail | Resend (accounts being set up); `MAIL_MAILER=log` until then |
+| Mail | Resend (`resend/resend-laravel` + `resend/resend-php`). Outreach calls work in setup mode with `MAIL_MAILER=log`; real sends need `RESEND_API_KEY` and a verified sending domain |
 | Files | Cloudflare R2 `r2` disk planned; `local` private disk for now |
 | Hosting | Production: Truehost shared cPanel (yearly, Naira). Staging: Northflank Developer Sandbox, free (Docker) |
 
@@ -74,17 +74,20 @@ Brand colours: Mandara green `#0F4C45`, Sukur ochre `#C17F24` (text-safe `#8A5A1
 | Home redesign | Hero map of the world centred on Yola with true distances, "Where do you live now?" picker linking to `/register?country=XX`, dark header variant, timeline steps, Sukur terrace band | Committed |
 | Fixes | Cache stores plain arrays only (`PageController`), dashboard widget test | Committed |
 | Staging setup | `Dockerfile`, `.dockerignore`, `docker/start.sh`, `docker/php.ini`, `TRUSTED_PROXIES` in `bootstrap/app.php`, `docs/deploy-northflank.md` | Committed; live at https://p01--gspn-web--5nvgpmvf4q92.code.run (free plan) since 4 Dec |
+| Outreach (Resend) | Contacts CSV import + admin list, Resend contacts/segments sync, Campaigns composer with test send, Broadcast send/schedule/retry, filtered audience (shared Filtered segment), `POST /webhooks/resend` (Svix verified) + nightly `newsletter:reconcile`, `newsletter:setup`; old Newsletter placeholder removed | Committed 19 Dec (`7254cd3`..`5228303`); works in setup mode until the API key and verified domain are added |
 
-**Tests:** 73 expected to pass with `php artisan test` (feature tests per milestone plus
-`CachedPagesTest`, `HomeHeroTest`, `AdminPanelTest`).
+**Tests:** 108 passing with `php artisan test`, including all 32 new outreach tests; the same
+17 pre-existing failures remain (Filament 5 action-form tests and old `assertSeeLivewire`
+assertions).
 
 ### Where things live
 
-- `app/Filament/Resources/{Members,Enquiries,Sectors,ContributionTypes,Admins,ActivityLogs}`
+- `app/Filament/Resources/{Members,Enquiries,Sectors,ContributionTypes,Admins,ActivityLogs,PtdfAlumni,Contacts,Campaigns}`
 - `app/Filament/Widgets`: `NetworkStats`, `BaseBarChart` + chart widgets; data from `app/Support/AdminStats.php`
 - `app/Livewire`: `RegisterForm`, `Account/*` forms
 - `app/Actions`: `RegisterMember`, `DeleteMember`
 - `app/Support`: `Countries`, `Phone`, `PhotoProcessor`, `ProfileCompleteness`, `PublicStats`, `AdminStats`, `AdminLog`
+- `app/Support/Outreach/*` (`ContactImport`, `ContactSync`, `AudienceResolver`, `CampaignHtml`, `CampaignTester`, `ResendEventProcessor`), `app/Support/Resend/*` (`ResendGateway`, `ResendSdkGateway`, `ResendSegments`), `app/Jobs/{SyncContactToResend,SendCampaign}`, `app/Console/Commands/{NewsletterSetup,NewsletterReconcile}`, `app/Http/Controllers/ResendWebhookController`
 - `resources/views/components/home/distance-map.blade.php` + `resources/js/home.js` + `resources/data/country-points.json` (see `docs/map-generation.md`)
 
 ---
@@ -103,6 +106,15 @@ Brand colours: Mandara green `#0F4C45`, Sukur ochre `#C17F24` (text-safe `#8A5A1
   was deleted and staging rebuilt in a free one. Rejected: Wasmer (its official PHP is 8.3, and Filament
   needs extensions it may lack); Laravel Cloud ($5/month judged too expensive); Render (sleeps, slow wake).
 - **Queue:** `sync` on staging; on Truehost a cron runs `queue:work --stop-when-empty`.
+- **Outreach/Resend setup mode:** `ResendGateway::configured()` checks `RESEND_API_KEY`;
+  `sendingEnabled()` also requires a non-placeholder `MAIL_FROM_ADDRESS`. Without both, admins can
+  import contacts, compose campaigns and send test emails via the current mailer, while Send and
+  Schedule are disabled with an explanation. This lets the whole system be used before domain
+  verification. Resend Free allows **3 segments, 1 webhook endpoint and 1,000 contacts**: we use
+  `Invitees`, `Members` and one reusable `Filtered` segment (cleared and refilled per filtered
+  send), one webhook at `/webhooks/resend`, and a single Resend contact per email address.
+  Contacts/Segments management needs a Full access API key. `RESEND_ROUTES=false` keeps the
+  package from registering its own webhook route.
 
 ---
 
@@ -150,9 +162,13 @@ Done on 4 Dec: staging is live and the super admin can sign in at `/admin`.
 
 ### Phase 2 (7–13 Dec)
 
-- Outreach: import diaspora email lists, invite to register, Resend segments
-  (`RESEND_SEGMENT_INVITEES`, `RESEND_SEGMENT_MEMBERS`) and webhook.
-- Newsletter/updates to members (consent-aware).
+- Outreach code is built (see M-Outreach row above). Remaining: add the Resend API key + verified
+  domain, run `php artisan newsletter:setup` and set the three segment IDs, create the webhook
+  endpoint in Resend and set `RESEND_WEBHOOK_SECRET`, then import diaspora lists and send the
+  first invitation/newsletter.
+- Nightly `newsletter:reconcile` needs the Laravel scheduler running (`schedule:run` cron on
+  Truehost; staging has no cron). Real Broadcast sends need `MAIL_MAILER=resend` and a verified
+  `MAIL_FROM_ADDRESS`.
 - Certificate uploads to R2 (private).
 - Backups (database to R2) and handover documentation for Musa.
 

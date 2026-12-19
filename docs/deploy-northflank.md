@@ -154,6 +154,36 @@ about 2–3 minutes.
 4. Optional demo data: open the service **Shell** and run
    `php artisan db:seed --class=DemoMemberSeeder --force` (once; it adds 60 sample members).
 
+## Outreach (Resend) activation
+
+Contacts, Campaigns and the webhook are built and work in setup mode with no Resend key
+(compose, CSV import, test sends through `MAIL_MAILER=log`; Send/Schedule disabled). To
+switch real outreach on:
+
+1. In Resend, verify the sending domain and create a **Full access** API key (Contacts,
+   Segments and Broadcasts need it).
+2. From the Northflank service **Shell**, run `php artisan newsletter:setup` and copy the
+   three segment IDs (`Invitees`, `Members`, `Filtered`) into the secret group as
+   `RESEND_SEGMENT_INVITEES`, `RESEND_SEGMENT_MEMBERS`, `RESEND_SEGMENT_FILTERED`.
+3. Add to the secret group:
+   ```dotenv
+   MAIL_MAILER=resend
+   RESEND_API_KEY=re_...
+   MAIL_FROM_ADDRESS=hello@YOUR_DOMAIN
+   MAIL_FROM_NAME="Global Scholars & Professionals Network"
+   RESEND_ROUTES=false
+   RESEND_WEBHOOK_SECRET=whsec_...
+   ```
+4. In Resend → Webhooks add `https://<APP_URL>/webhooks/resend` for the contact, email and
+   suppression events (`contact.updated`, `email.bounced`, `email.complained`,
+   `suppression.added`), then put its signing secret in `RESEND_WEBHOOK_SECRET`.
+5. Redeploy/restart. `LOG_LEVEL` can go back to `info` once `MAIL_MAILER` is `resend`.
+
+Resend Free limits: 3 segments (we use Invitees, Members and one shared Filtered segment),
+1 webhook endpoint, 1,000 contacts, and 3,000 transactional emails/month. Staging has
+`QUEUE_CONNECTION=sync` and no cron, so the nightly `newsletter:reconcile` fallback only runs
+where the scheduler is configured (Truehost cron: `* * * * * php artisan schedule:run`).
+
 ## Everyday use
 
 ```bash
@@ -168,8 +198,7 @@ Northflank rebuilds and redeploys on every push to `staging`. Migrations run on 
 - **Files don't persist.** The container disk resets on every deploy, so uploaded
   profile photos disappear until photos move to Cloudflare R2 (`GSPN_FILES_DISK=r2`).
   The database is unaffected.
-- **Email.** When Resend is ready, set `MAIL_MAILER=resend`, `RESEND_API_KEY` and a
-  verified `MAIL_FROM_ADDRESS`, and `LOG_LEVEL` can go back to `info`.
+- **Email.** When Resend is ready, follow "Outreach (Resend) activation" above; `MAIL_MAILER=resend` also makes member verification/reset and admin sign-in code emails real, so set `LOG_LEVEL` back to `info`.
 - **Neon sleeps.** The free database suspends after a few idle minutes, so the first
   request after a quiet spell takes a second longer.
 - **Speed.** 0.1 vCPU is small, so the admin panel is slower than on your laptop.
