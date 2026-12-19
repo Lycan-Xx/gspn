@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminFileController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PtdfAlumniController;
+use App\Http\Controllers\ResendWebhookController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,9 @@ Route::post('/ptdf-alumni', [PtdfAlumniController::class, 'store'])
     ->name('ptdf-alumni.store');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+
+// Resend webhook (signature-verified; no session or CSRF token)
+Route::post('/webhooks/resend', ResendWebhookController::class)->name('webhooks.resend');
 
 Route::get('/robots.txt', function () {
     $lines = app()->isProduction()

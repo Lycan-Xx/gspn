@@ -20,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Signed-in members who visit /login or /register go to their account
         $middleware->redirectUsersTo('/account');
 
+        // Resend authenticates webhook requests with its Svix signature, not a CSRF token.
+        $middleware->validateCsrfTokens(except: ['webhooks/resend']);
+
         // Behind a platform load balancer (Northflank, Cloudflare), trust its
         // X-Forwarded-* headers so URLs, redirects and cookies use https.
         // Set TRUSTED_PROXIES="*" there; leave it unset on plain shared hosting.
