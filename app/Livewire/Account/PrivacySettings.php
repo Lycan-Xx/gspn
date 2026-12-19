@@ -6,6 +6,7 @@ use App\Enums\ConsentType;
 use App\Models\Consent;
 use App\Models\MemberProfile;
 use App\Notifications\DeletionRequestedNotification;
+use App\Support\Outreach\ContactSync;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
@@ -50,16 +51,25 @@ class PrivacySettings extends Component
     {
         $profile = $this->profile();
         $user = Auth::user();
+        $newsletterChanged = false;
 
         foreach (self::CONSENT_FIELDS as $field => $type) {
             $new = (bool) $this->{$field};
             if ((bool) $profile->{$field} !== $new) {
                 $profile->{$field} = $new;
                 Consent::record($user, $type, $new);
+                if ($field === 'newsletter_opt_in') {
+                    $newsletterChanged = true;
+                }
             }
         }
 
         $profile->save();
+
+        if ($newsletterChanged) {
+            app(ContactSync::class)->forProfile($profile, (bool) $profile->newsletter_opt_in, true);
+        }
+
         $this->saved = true;
     }
 
@@ -71,6 +81,7 @@ class PrivacySettings extends Component
         }
 
         $user = Auth::user();
+        $wasOptedIn = (bool) $profile->newsletter_opt_in;
 
         $profile->forceFill([
             'deletion_requested_at' => now(),
@@ -78,6 +89,10 @@ class PrivacySettings extends Component
             'newsletter_opt_in' => false,
             'share_with_partners' => false,
         ])->save();
+
+        if ($wasOptedIn) {
+            app(ContactSync::class)->forProfile($profile, false, true);
+        }
 
         foreach (ConsentType::cases() as $type) {
             Consent::record($user, $type, false);

@@ -14,6 +14,7 @@ use App\Models\MemberProfile;
 use App\Models\Sector;
 use App\Support\Countries;
 use App\Support\Onboarding;
+use App\Support\Outreach\ContactSync;
 use App\Support\Phone;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -346,15 +347,23 @@ class OnboardingWizard extends Component
         ]);
 
         // Every consent change is logged (spec §8)
+        $newsletterChanged = false;
         foreach (['contactable_by_gspn' => ConsentType::ContactByGspn, 'newsletter_opt_in' => ConsentType::Newsletter] as $field => $type) {
             $granted = (bool) $data[$field];
             if ((bool) $profile->{$field} !== $granted) {
                 $profile->{$field} = $granted;
                 Consent::record(Auth::user(), $type, $granted);
+                if ($field === 'newsletter_opt_in') {
+                    $newsletterChanged = true;
+                }
             }
         }
 
         $profile->save();
+
+        if ($newsletterChanged) {
+            app(ContactSync::class)->forProfile($profile, (bool) $profile->newsletter_opt_in, true);
+        }
     }
 
     /**

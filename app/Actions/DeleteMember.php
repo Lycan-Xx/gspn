@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\MemberProfile;
 use App\Support\AdminLog;
+use App\Support\Outreach\ContactSync;
 use App\Support\PhotoProcessor;
 use Illuminate\Support\Facades\DB;
 
@@ -18,6 +19,9 @@ class DeleteMember
         $memberId = $profile->user_id;
         $photo = $profile->photo_path;
         $requested = $profile->deletion_requested_at !== null;
+
+        // Remove the Resend contact and local contact row too (spec §7.4 deletion requests).
+        app(ContactSync::class)->forget($profile->user);
 
         DB::transaction(fn () => $profile->user->delete());
 

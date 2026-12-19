@@ -28,6 +28,9 @@ interface ResendGateway
 
     public function removeFromSegment(string $contactId, string $segmentId): void;
 
+    /** Deletes the contact in Resend (member deletion request). Missing contacts are ignored. */
+    public function removeContact(string $contactId): void;
+
     /**
      * @return list<array{id: string, email: string}>
      */

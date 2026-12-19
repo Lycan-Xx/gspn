@@ -4,6 +4,7 @@ namespace App\Support\Resend;
 
 use Resend\Client;
 use Resend\Collection;
+use Resend\Contact;
 use Resend\Exceptions\ErrorException;
 use Resend\WebhookSignature;
 
@@ -72,12 +73,37 @@ class ResendSdkGateway implements ResendGateway
 
     public function addToSegment(string $contactId, string $segmentId): void
     {
-        $this->client()->contacts->segments->add($contactId, $segmentId);
+        try {
+            $this->client()->contacts->segments->add($contactId, $segmentId);
+        } catch (ErrorException $e) {
+            // Already in the segment: nothing to do.
+            if (! str_contains(mb_strtolower($e->getMessage()), 'already')) {
+                throw $e;
+            }
+        }
     }
 
     public function removeFromSegment(string $contactId, string $segmentId): void
     {
-        $this->client()->contacts->segments->remove($contactId, $segmentId);
+        try {
+            $this->client()->contacts->segments->remove($contactId, $segmentId);
+        } catch (ErrorException $e) {
+            // Not in the segment: nothing to remove.
+            if (! $this->isNotFound($e)) {
+                throw $e;
+            }
+        }
+    }
+
+    public function removeContact(string $contactId): void
+    {
+        try {
+            $this->client()->contacts->remove($contactId);
+        } catch (ErrorException $e) {
+            if (! $this->isNotFound($e)) {
+                throw $e;
+            }
+        }
     }
 
     public function segmentContacts(string $segmentId): array
@@ -140,7 +166,7 @@ class ResendSdkGateway implements ResendGateway
     }
 
     /**
-     * @param  callable(array<string, mixed>): Collection<int, \Resend\Contact>  $fetch
+     * @param  callable(array<string, mixed>): Collection<int, Contact>  $fetch
      * @return list<array{id: string, email: string, unsubscribed: bool}>
      */
     private function contactsFrom(callable $fetch): array

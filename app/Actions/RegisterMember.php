@@ -9,6 +9,7 @@ use App\Models\Consent;
 use App\Models\MemberProfile;
 use App\Models\User;
 use App\Notifications\WelcomeNotification;
+use App\Support\Outreach\ContactSync;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\DB;
 
@@ -46,6 +47,10 @@ class RegisterMember
 
             return $user;
         });
+
+        // Links any imported contact to the new account and moves them out of the invitees list.
+        // The newsletter choice is off at registration; onboarding logs it if they opt in.
+        app(ContactSync::class)->forProfile($user->memberProfile()->firstOrFail(), false);
 
         // Sends the verification email when verification is switched on (Laravel's listener for
         // MustVerifyEmail users). With it off, the welcome email goes now instead of after
