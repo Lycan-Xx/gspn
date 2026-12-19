@@ -54,6 +54,13 @@ return [
         'segments' => [
             'invitees' => env('RESEND_SEGMENT_INVITEES'),
             'members' => env('RESEND_SEGMENT_MEMBERS'),
+            'filtered' => env('RESEND_SEGMENT_FILTERED'),
+        ],
+        // Created in the Resend account by `php artisan newsletter:setup` if the ids above are blank
+        'segment_names' => [
+            'invitees' => 'Invitees',
+            'members' => 'Members',
+            'filtered' => 'Filtered',
         ],
         'webhook_secret' => env('RESEND_WEBHOOK_SECRET'),
     ],
