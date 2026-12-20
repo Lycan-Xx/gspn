@@ -21,7 +21,8 @@ use Throwable;
 
 /**
  * Hands a campaign to Resend Broadcasts (spec §6 "campaigns").
- * Uses the synced Invitees/Members segments, or clears and refills the single Filtered segment.
+ * Uses the synced Invitees/Members segments, or clears and refills the single Filtered segment
+ * for filtered and selected-member campaigns.
  * Failures leave the campaign in the Failed state with a readable error so it can be retried.
  */
 class SendCampaign implements ShouldQueue
@@ -137,15 +138,15 @@ class SendCampaign implements ShouldQueue
         return match ($campaign->audience) {
             CampaignAudience::Invitees => $segments->id('invitees'),
             CampaignAudience::Members => $segments->id('members'),
-            CampaignAudience::Filtered => $this->fillFilteredSegment($campaign, $resend, $segments, $resolver),
+            CampaignAudience::Filtered, CampaignAudience::Selected => $this->fillSharedSegment($campaign, $resend, $segments, $resolver),
         };
     }
 
     /**
-     * Resend Free allows three segments, so filtered campaigns reuse the single Filtered segment:
-     * clear whoever was in it, then add the opted-in members matching this campaign's filters.
+     * Resend Free allows three segments, so filtered and selected campaigns reuse the single
+     * Filtered segment: clear whoever was in it, then add this campaign's eligible recipients.
      */
-    private function fillFilteredSegment(
+    private function fillSharedSegment(
         Campaign $campaign,
         ResendGateway $resend,
         ResendSegments $segments,
@@ -162,7 +163,7 @@ class SendCampaign implements ShouldQueue
         }
 
         $contacts = $resolver
-            ->contacts($campaign->type, CampaignAudience::Filtered, (array) ($campaign->filters ?? []))
+            ->contacts($campaign->type, $campaign->audience, (array) ($campaign->filters ?? []))
             ->get();
 
         foreach ($contacts as $contact) {

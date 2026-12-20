@@ -12,6 +12,7 @@ enum CampaignAudience: string implements HasLabel
     case Invitees = 'invitees';
     case Members = 'members';
     case Filtered = 'filtered';
+    case Selected = 'selected';
 
     public function getLabel(): string
     {
@@ -19,6 +20,7 @@ enum CampaignAudience: string implements HasLabel
             self::Invitees => 'Invitees not yet registered',
             self::Members => 'All opted-in members',
             self::Filtered => 'Filtered opted-in members',
+            self::Selected => 'Selected members',
         };
     }
 
@@ -31,7 +33,7 @@ enum CampaignAudience: string implements HasLabel
     {
         return $type === CampaignType::Invitation
             ? [self::Invitees]
-            : [self::Members, self::Filtered];
+            : [self::Members, self::Filtered, self::Selected];
     }
 
     /**

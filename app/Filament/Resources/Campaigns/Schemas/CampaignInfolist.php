@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Campaigns\Schemas;
 
 use App\Enums\CampaignAudience;
 use App\Models\Campaign;
+use App\Models\Contact;
 use App\Models\Lga;
 use App\Models\Sector;
 use App\Support\Countries;
@@ -37,6 +38,12 @@ class CampaignInfolist
                         ->state(fn (Campaign $record) => self::describeFilters((array) ($record->filters ?? [])))
                         ->placeholder('None — every opted-in member')
                         ->visible(fn (Campaign $record) => $record->audience === CampaignAudience::Filtered)
+                        ->columnSpanFull(),
+                    TextEntry::make('selected_members')
+                        ->label('Selected members')
+                        ->state(fn (Campaign $record) => self::describeSelectedMembers((array) ($record->filters ?? [])))
+                        ->placeholder('None selected')
+                        ->visible(fn (Campaign $record) => $record->audience === CampaignAudience::Selected)
                         ->columnSpanFull(),
                     TextEntry::make('error_message')
                         ->label('What went wrong')
@@ -80,5 +87,43 @@ class CampaignInfolist
         }
 
         return $parts === [] ? null : implode(' · ', $parts);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    private static function describeSelectedMembers(array $filters): ?string
+    {
+        $ids = AudienceResolver::normalizeFilters($filters)['contact_ids'];
+
+        if ($ids === []) {
+            return null;
+        }
+
+        $contacts = Contact::query()
+            ->whereIn('id', $ids)
+            ->orderBy('first_name')
+            ->orderBy('last_name')
+            ->orderBy('email')
+            ->get();
+
+        if ($contacts->isEmpty()) {
+            return null;
+        }
+
+        $labels = $contacts->take(40)->map(function (Contact $contact): string {
+            $name = $contact->displayName();
+
+            return $name ? "{$name} ({$contact->email})" : (string) $contact->email;
+        });
+
+        $remaining = $contacts->count() - $labels->count();
+        $summary = $labels->implode(', ');
+
+        if ($remaining > 0) {
+            $summary .= " and {$remaining} more";
+        }
+
+        return "{$contacts->count()} selected: {$summary}";
     }
 }

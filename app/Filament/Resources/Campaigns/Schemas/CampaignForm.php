@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Campaigns\Schemas;
 
 use App\Enums\CampaignAudience;
 use App\Enums\CampaignType;
+use App\Models\Contact;
 use App\Models\Lga;
 use App\Models\Sector;
 use App\Support\Countries;
@@ -16,6 +17,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 
 class CampaignForm
 {
@@ -77,6 +79,20 @@ class CampaignForm
                         ->searchable()
                         ->options(fn () => Lga::query()->orderBy('name')->pluck('name', 'id')->all()),
                 ]),
+            Section::make('Selected members')
+                ->description('Search by name or email and pick the opted-in members who should receive this campaign.')
+                ->visible(fn (Get $get) => self::audience($get) === CampaignAudience::Selected)
+                ->schema([
+                    Select::make('filters.contact_ids')
+                        ->label('Members')
+                        ->multiple()
+                        ->searchable()
+                        ->required()
+                        ->live()
+                        ->getSearchResultsUsing(fn (?string $search): array => self::searchMemberOptions((string) $search))
+                        ->getOptionLabelsUsing(fn (mixed $values): array => self::selectedMemberLabels(is_array($values) ? $values : []))
+                        ->helperText('Only opted-in members with active accounts are listed. Anyone who opts out or requests deletion is skipped at send time.'),
+                ]),
             Placeholder::make('estimated_recipients')
                 ->label('Estimated recipients')
                 ->content(fn (Get $get) => self::estimate($get)),
@@ -111,6 +127,61 @@ class CampaignForm
         return $options;
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public static function searchMemberOptions(string $search): array
+    {
+        $query = app(AudienceResolver::class)
+            ->contacts(CampaignType::Newsletter, CampaignAudience::Members)
+            ->orderBy('first_name')
+            ->orderBy('last_name')
+            ->orderBy('email');
+
+        $terms = preg_split('/\s+/u', trim($search), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        foreach ($terms as $term) {
+            $like = '%'.$term.'%';
+
+            $query->where(fn (Builder $contact) => $contact
+                ->whereLike('first_name', $like)
+                ->orWhereLike('last_name', $like)
+                ->orWhereLike('email', $like));
+        }
+
+        return $query
+            ->limit(50)
+            ->get()
+            ->mapWithKeys(fn (Contact $contact): array => [$contact->id => self::memberOptionLabel($contact)])
+            ->all();
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $contactIds
+     * @return array<int, string>
+     */
+    public static function selectedMemberLabels(array $contactIds): array
+    {
+        $ids = AudienceResolver::normalizeFilters(['contact_ids' => $contactIds])['contact_ids'];
+
+        if ($ids === []) {
+            return [];
+        }
+
+        return Contact::query()
+            ->whereIn('id', $ids)
+            ->get()
+            ->mapWithKeys(fn (Contact $contact): array => [$contact->id => self::memberOptionLabel($contact)])
+            ->all();
+    }
+
+    private static function memberOptionLabel(Contact $contact): string
+    {
+        $name = $contact->displayName();
+
+        return $name ? "{$name} ({$contact->email})" : (string) $contact->email;
+    }
+
     private static function type(Get $get): CampaignType
     {
         $type = $get('type');
@@ -135,7 +206,9 @@ class CampaignForm
     {
         $type = self::type($get);
         $audience = self::audience($get);
-        $filters = $audience === CampaignAudience::Filtered ? (array) ($get('filters') ?? []) : [];
+        $filters = in_array($audience, [CampaignAudience::Filtered, CampaignAudience::Selected], true)
+            ? (array) ($get('filters') ?? [])
+            : [];
 
         $count = app(AudienceResolver::class)->count($type, $audience, $filters);
 
@@ -143,6 +216,7 @@ class CampaignForm
             CampaignAudience::Invitees => 'Contacts imported or invited who have not registered yet, and who have not unsubscribed.',
             CampaignAudience::Members => 'Registered members who have opted in to the newsletter.',
             CampaignAudience::Filtered => 'Opted-in members matching the filters above.',
+            CampaignAudience::Selected => 'Opted-in members you selected by hand.',
         };
 
         return "{$count} recipient".($count === 1 ? '' : 's').". {$note} Contacts are synced to Resend when the campaign is sent.";

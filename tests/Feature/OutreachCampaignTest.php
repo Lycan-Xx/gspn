@@ -2,14 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AccountStatus;
 use App\Enums\CampaignAudience;
 use App\Enums\CampaignStatus;
 use App\Enums\CampaignType;
 use App\Enums\ContactStatus;
 use App\Enums\Role;
 use App\Filament\Resources\Campaigns\CampaignResource;
+use App\Filament\Resources\Campaigns\Pages\CreateCampaign;
 use App\Filament\Resources\Campaigns\Pages\EditCampaign;
 use App\Filament\Resources\Campaigns\Pages\ListCampaigns;
+use App\Filament\Resources\Campaigns\Schemas\CampaignForm;
 use App\Mail\CampaignMail;
 use App\Models\Campaign;
 use App\Models\Contact;
@@ -97,6 +100,105 @@ class OutreachCampaignTest extends TestCase
             'lgas' => [$lga->id],
         ]));
         $this->assertSame(4, $resolver->count(CampaignType::Newsletter, CampaignAudience::Filtered, []));
+    }
+
+    public function test_selected_audience_only_counts_chosen_opted_in_active_members(): void
+    {
+        $first = $this->optedInMember();
+        $second = $this->optedInMember();
+        $notChosen = $this->optedInMember();
+
+        $optedOut = MemberProfile::factory()->create(['newsletter_opt_in' => false]);
+        $optedOutContact = Contact::factory()->create([
+            'email' => $optedOut->user->email,
+            'status' => ContactStatus::Registered,
+            'user_id' => $optedOut->user_id,
+            'registered_at' => now(),
+        ]);
+
+        $suspended = $this->optedInMember();
+        $suspended->user->update(['status' => AccountStatus::Suspended]);
+        $suspendedContact = Contact::where('email', $suspended->user->email)->firstOrFail();
+
+        $deletionRequested = $this->optedInMember(['deletion_requested_at' => now()]);
+        $deletionContact = Contact::where('email', $deletionRequested->user->email)->firstOrFail();
+
+        $unsubscribed = $this->optedInMember();
+        $unsubscribedContact = Contact::where('email', $unsubscribed->user->email)->firstOrFail();
+        $unsubscribedContact->update(['status' => ContactStatus::Unsubscribed]);
+
+        $firstContact = Contact::where('email', $first->user->email)->firstOrFail();
+        $secondContact = Contact::where('email', $second->user->email)->firstOrFail();
+        $notChosenContact = Contact::where('email', $notChosen->user->email)->firstOrFail();
+
+        $resolver = app(AudienceResolver::class);
+
+        $this->assertSame(2, $resolver->count(CampaignType::Newsletter, CampaignAudience::Selected, [
+            'contact_ids' => [
+                $firstContact->id,
+                $secondContact->id,
+                $firstContact->id,
+                $optedOutContact->id,
+                $suspendedContact->id,
+                $deletionContact->id,
+                $unsubscribedContact->id,
+            ],
+        ]));
+        $this->assertSame(0, $resolver->count(CampaignType::Newsletter, CampaignAudience::Selected));
+        $this->assertSame(0, $resolver->count(CampaignType::Newsletter, CampaignAudience::Selected, [
+            'contact_ids' => ['not-an-id', $optedOutContact->id],
+        ]));
+        $this->assertNotSame($notChosenContact->id, $firstContact->id);
+    }
+
+    public function test_admin_can_create_a_campaign_for_selected_members(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $first = $this->optedInMember();
+        $second = $this->optedInMember();
+        $firstContact = Contact::where('email', $first->user->email)->firstOrFail();
+        $secondContact = Contact::where('email', $second->user->email)->firstOrFail();
+        $firstContact->update(['first_name' => 'Ada', 'last_name' => 'Lovelace']);
+        $secondContact->update(['first_name' => 'Ada', 'last_name' => 'Byron']);
+
+        $optedOut = MemberProfile::factory()->create(['newsletter_opt_in' => false]);
+        $optedOutContact = Contact::factory()->create([
+            'email' => $optedOut->user->email,
+            'status' => ContactStatus::Registered,
+            'user_id' => $optedOut->user_id,
+            'first_name' => 'Ada',
+            'last_name' => 'Lovelace',
+            'registered_at' => now(),
+        ]);
+
+        $options = CampaignForm::searchMemberOptions('Ada Lovelace');
+
+        $this->assertArrayHasKey($firstContact->id, $options);
+        $this->assertArrayNotHasKey($secondContact->id, $options);
+        $this->assertArrayNotHasKey($optedOutContact->id, $options);
+        $this->assertStringContainsString('Ada Lovelace', $options[$firstContact->id]);
+        $this->assertStringContainsString($firstContact->email, $options[$firstContact->id]);
+
+        $labels = CampaignForm::selectedMemberLabels([$firstContact->id, $secondContact->id, 'not-an-id']);
+        $this->assertSame('Ada Lovelace ('.$firstContact->email.')', $labels[$firstContact->id]);
+        $this->assertArrayHasKey($secondContact->id, $labels);
+
+        Livewire::actingAs($admin)
+            ->test(CreateCampaign::class)
+            ->fillForm([
+                'type' => CampaignType::Newsletter->value,
+                'audience' => CampaignAudience::Selected->value,
+                'subject' => 'Selected members update',
+                'body_html' => '<p>Hello selected members</p>',
+                'filters.contact_ids' => [$firstContact->id, $secondContact->id],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $campaign = Campaign::where('subject', 'Selected members update')->firstOrFail();
+
+        $this->assertSame(CampaignAudience::Selected, $campaign->audience);
+        $this->assertSame([$firstContact->id, $secondContact->id], $campaign->filters['contact_ids']);
     }
 
     public function test_rendered_campaign_html_wraps_the_body_and_unsubscribe_link(): void

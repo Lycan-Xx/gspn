@@ -14,9 +14,10 @@ use Illuminate\Database\Eloquent\Builder;
  * - Invitees: imported or invited contacts who have not registered.
  * - Members: registered members whose current newsletter consent is on.
  * - Filtered: those opted-in members narrowed by sector, country and/or LGA of origin.
+ * - Selected: only the opted-in members an admin picked manually.
  *
  * Resend's Members and Invitees segments are kept in sync by App\Jobs\SyncContactToResend.
- * Filtered sends reuse the one remaining Resend segment, refilled just before sending.
+ * Filtered and Selected sends reuse the one remaining Resend segment, refilled just before sending.
  */
 class AudienceResolver
 {
@@ -32,16 +33,21 @@ class AudienceResolver
             return $query->whereIn('status', [ContactStatus::Imported->value, ContactStatus::Invited->value]);
         }
 
-        $query->where('status', ContactStatus::Registered->value)
-            ->whereHas('user.memberProfile', function (Builder $profile) use ($audience, $filters): void {
-                $profile->where('newsletter_opt_in', true)
-                    ->activeMembers()
-                    ->whereNull('deletion_requested_at');
+        $query->where('status', ContactStatus::Registered->value);
 
-                if ($audience === CampaignAudience::Filtered) {
-                    $this->applyFilters($profile, $filters);
-                }
-            });
+        if ($audience === CampaignAudience::Selected) {
+            $query->whereIn('id', self::normalizeFilters($filters)['contact_ids']);
+        }
+
+        $query->whereHas('user.memberProfile', function (Builder $profile) use ($audience, $filters): void {
+            $profile->where('newsletter_opt_in', true)
+                ->activeMembers()
+                ->whereNull('deletion_requested_at');
+
+            if ($audience === CampaignAudience::Filtered) {
+                $this->applyFilters($profile, $filters);
+            }
+        });
 
         return $query;
     }
@@ -56,7 +62,7 @@ class AudienceResolver
 
     /**
      * @param  array<string, mixed>  $filters
-     * @return array{sectors: list<int>, countries: list<string>, lgas: list<int>}
+     * @return array{sectors: list<int>, countries: list<string>, lgas: list<int>, contact_ids: list<int>}
      */
     public static function normalizeFilters(array $filters): array
     {
@@ -70,6 +76,7 @@ class AudienceResolver
             'sectors' => $ids($filters['sectors'] ?? []),
             'countries' => $codes($filters['countries'] ?? []),
             'lgas' => $ids($filters['lgas'] ?? []),
+            'contact_ids' => $ids($filters['contact_ids'] ?? []),
         ];
     }
 
