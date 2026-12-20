@@ -23,7 +23,7 @@ class ContactSync
 
     /**
      * Create or update the contact for a member's email and mirror their newsletter choice.
-     * Called at registration (opted in false) and whenever the consent changes; `$changed` marks
+     * Called at registration (opted in true) and whenever the consent changes; `$changed` marks
      * a real withdrawal so a member who chose not to subscribe is not shown as unsubscribed.
      */
     public function forProfile(MemberProfile $profile, bool $newsletterOptIn, bool $changed = false): ?Contact

@@ -18,11 +18,11 @@ use Livewire\Component;
  */
 class PrivacySettings extends Component
 {
-    public bool $contactable_by_gspn = false;
+    public bool $contactable_by_gspn = true;
 
-    public bool $newsletter_opt_in = false;
+    public bool $newsletter_opt_in = true;
 
-    public bool $share_with_partners = false;
+    public bool $share_with_partners = true;
 
     public bool $saved = false;
 

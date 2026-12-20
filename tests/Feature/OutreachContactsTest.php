@@ -113,7 +113,7 @@ class OutreachContactsTest extends TestCase
         app(ContactImport::class)->import($this->csv("name,phone\nAda,123\n"));
     }
 
-    public function test_registration_links_an_imported_contact_and_removes_it_from_invitees(): void
+    public function test_registration_links_an_imported_contact_and_moves_it_to_members(): void
     {
         Notification::fake();
         $contact = Contact::factory()->create([
@@ -138,7 +138,7 @@ class OutreachContactsTest extends TestCase
         $this->assertSame($user->id, $contact->user_id);
         $this->assertNotNull($contact->registered_at);
         $this->assertSame([], $this->resend->segments['seg_invitees']);
-        $this->assertSame([], $this->resend->segments['seg_members']);
+        $this->assertSame([$contact->resend_contact_id], $this->resend->segments['seg_members']);
         $this->assertFalse($this->resend->contacts[$contact->resend_contact_id]['unsubscribed']);
     }
 

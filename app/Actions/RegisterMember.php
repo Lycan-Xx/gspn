@@ -37,20 +37,21 @@ class RegisterMember
                 'user_id' => $user->id,
                 'lga_id' => $data['lga_id'],
                 'country_code' => $data['country_code'],
-                'contactable_by_gspn' => false,
-                'newsletter_opt_in' => false,
-                'share_with_partners' => false,
+                'contactable_by_gspn' => true,
+                'newsletter_opt_in' => true,
+                'share_with_partners' => true,
             ]);
 
-            // Contact and newsletter choices are made (and logged) in onboarding step 1
             Consent::record($user, ConsentType::DataProcessing, true);
+            Consent::record($user, ConsentType::ContactByGspn, true);
+            Consent::record($user, ConsentType::Newsletter, true);
+            Consent::record($user, ConsentType::ShareWithPartners, true);
 
             return $user;
         });
 
         // Links any imported contact to the new account and moves them out of the invitees list.
-        // The newsletter choice is off at registration; onboarding logs it if they opt in.
-        app(ContactSync::class)->forProfile($user->memberProfile()->firstOrFail(), false);
+        app(ContactSync::class)->forProfile($user->memberProfile()->firstOrFail(), true);
 
         // Sends the verification email when verification is switched on (Laravel's listener for
         // MustVerifyEmail users). With it off, the welcome email goes now instead of after

@@ -84,12 +84,15 @@ class RegistrationTest extends TestCase
         $this->assertNull($profile->phone);
         $this->assertNull($profile->city);
         $this->assertSame(0, $profile->sectors()->count());
-        $this->assertFalse($profile->contactable_by_gspn);
+        $this->assertTrue($profile->contactable_by_gspn);
+        $this->assertTrue($profile->newsletter_opt_in);
+        $this->assertTrue($profile->share_with_partners);
         $this->assertSame(0, $profile->completeness);
 
-        // Only the data-processing consent is given at registration; the others come in onboarding
-        $this->assertSame(1, $user->consents()->count());
-        $this->assertTrue($user->consents()->where('type', ConsentType::DataProcessing->value)->value('granted'));
+        $this->assertSame(4, $user->consents()->count());
+        foreach (ConsentType::cases() as $type) {
+            $this->assertTrue((bool) $user->consents()->where('type', $type->value)->value('granted'));
+        }
 
         Notification::assertSentTo($user, VerifyEmail::class);
         Notification::assertNotSentTo($user, WelcomeNotification::class);

@@ -49,9 +49,9 @@ class OnboardingWizard extends Component
 
     public string $preferred_contact = 'whatsapp';
 
-    public bool $contactable_by_gspn = false;
+    public bool $contactable_by_gspn = true;
 
-    public bool $newsletter_opt_in = false;
+    public bool $newsletter_opt_in = true;
 
     // Step: location
     public string $hometown = '';
