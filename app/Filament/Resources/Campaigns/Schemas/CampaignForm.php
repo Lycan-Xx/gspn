@@ -4,8 +4,8 @@ namespace App\Filament\Resources\Campaigns\Schemas;
 
 use App\Enums\CampaignAudience;
 use App\Enums\CampaignType;
-use App\Models\Contact;
 use App\Models\Lga;
+use App\Models\MemberProfile;
 use App\Models\Sector;
 use App\Support\Countries;
 use App\Support\Outreach\AudienceResolver;
@@ -83,7 +83,7 @@ class CampaignForm
                 ->description('Search by name or email and pick the opted-in members who should receive this campaign.')
                 ->visible(fn (Get $get) => self::audience($get) === CampaignAudience::Selected)
                 ->schema([
-                    Select::make('filters.contact_ids')
+                    Select::make('filters.member_ids')
                         ->label('Members')
                         ->multiple()
                         ->searchable()
@@ -133,53 +133,54 @@ class CampaignForm
     public static function searchMemberOptions(string $search): array
     {
         $query = app(AudienceResolver::class)
-            ->contacts(CampaignType::Newsletter, CampaignAudience::Members)
-            ->orderBy('first_name')
-            ->orderBy('last_name')
-            ->orderBy('email');
+            ->profiles(CampaignType::Newsletter, CampaignAudience::Members)
+            ->with('user');
 
         $terms = preg_split('/\s+/u', trim($search), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
         foreach ($terms as $term) {
             $like = '%'.$term.'%';
 
-            $query->where(fn (Builder $contact) => $contact
-                ->whereLike('first_name', $like)
-                ->orWhereLike('last_name', $like)
-                ->orWhereLike('email', $like));
+            $query->whereHas('user', fn (Builder $user) => $user->where(
+                fn (Builder $name) => $name->whereLike('name', $like)->orWhereLike('email', $like),
+            ));
         }
 
         return $query
+            ->orderBy('id')
             ->limit(50)
             ->get()
-            ->mapWithKeys(fn (Contact $contact): array => [$contact->id => self::memberOptionLabel($contact)])
+            ->sortBy(fn (MemberProfile $profile): string => mb_strtolower((string) ($profile->user?->name ?? '')))
+            ->mapWithKeys(fn (MemberProfile $profile): array => [$profile->id => self::memberOptionLabel($profile)])
             ->all();
     }
 
     /**
-     * @param  array<int|string, mixed>  $contactIds
+     * @param  array<int|string, mixed>  $memberIds
      * @return array<int, string>
      */
-    public static function selectedMemberLabels(array $contactIds): array
+    public static function selectedMemberLabels(array $memberIds): array
     {
-        $ids = AudienceResolver::normalizeFilters(['contact_ids' => $contactIds])['contact_ids'];
+        $ids = AudienceResolver::normalizeFilters(['member_ids' => $memberIds])['member_ids'];
 
         if ($ids === []) {
             return [];
         }
 
-        return Contact::query()
+        return MemberProfile::query()
             ->whereIn('id', $ids)
+            ->with('user')
             ->get()
-            ->mapWithKeys(fn (Contact $contact): array => [$contact->id => self::memberOptionLabel($contact)])
+            ->mapWithKeys(fn (MemberProfile $profile): array => [$profile->id => self::memberOptionLabel($profile)])
             ->all();
     }
 
-    private static function memberOptionLabel(Contact $contact): string
+    private static function memberOptionLabel(MemberProfile $profile): string
     {
-        $name = $contact->displayName();
+        $name = trim((string) ($profile->user?->name ?? ''));
+        $email = (string) ($profile->user?->email ?? '');
 
-        return $name ? "{$name} ({$contact->email})" : (string) $contact->email;
+        return $name ? "{$name} ({$email})" : $email;
     }
 
     private static function type(Get $get): CampaignType

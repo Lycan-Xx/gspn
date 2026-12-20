@@ -28,6 +28,26 @@ class ContactSync
      */
     public function forProfile(MemberProfile $profile, bool $newsletterOptIn, bool $changed = false): ?Contact
     {
+        $contact = $this->storeForProfile($profile, $newsletterOptIn, $changed);
+
+        if ($contact) {
+            SyncContactToResend::push($contact->id);
+        }
+
+        return $contact;
+    }
+
+    /**
+     * Ensure the local contact row exists for an eligible campaign recipient without queueing a
+     * separate Resend sync; SendCampaign fills the target segment directly before broadcasting.
+     */
+    public function contactForSend(MemberProfile $profile): ?Contact
+    {
+        return $this->storeForProfile($profile, true);
+    }
+
+    private function storeForProfile(MemberProfile $profile, bool $newsletterOptIn, bool $changed = false): ?Contact
+    {
         $user = $profile->user;
 
         if (! $user) {
@@ -68,7 +88,6 @@ class ContactSync
         }
 
         $contact->save();
-        SyncContactToResend::push($contact->id);
 
         return $contact;
     }

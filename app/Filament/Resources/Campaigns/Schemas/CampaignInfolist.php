@@ -3,9 +3,10 @@
 namespace App\Filament\Resources\Campaigns\Schemas;
 
 use App\Enums\CampaignAudience;
+use App\Enums\CampaignType;
 use App\Models\Campaign;
-use App\Models\Contact;
 use App\Models\Lga;
+use App\Models\MemberProfile;
 use App\Models\Sector;
 use App\Support\Countries;
 use App\Support\Outreach\AudienceResolver;
@@ -94,36 +95,31 @@ class CampaignInfolist
      */
     private static function describeSelectedMembers(array $filters): ?string
     {
-        $ids = AudienceResolver::normalizeFilters($filters)['contact_ids'];
+        $profiles = app(AudienceResolver::class)
+            ->profiles(CampaignType::Newsletter, CampaignAudience::Selected, $filters)
+            ->with('user')
+            ->get()
+            ->sortBy(fn (MemberProfile $profile): string => mb_strtolower((string) ($profile->user?->name ?? '')))
+            ->values();
 
-        if ($ids === []) {
+        if ($profiles->isEmpty()) {
             return null;
         }
 
-        $contacts = Contact::query()
-            ->whereIn('id', $ids)
-            ->orderBy('first_name')
-            ->orderBy('last_name')
-            ->orderBy('email')
-            ->get();
+        $labels = $profiles->take(40)->map(function (MemberProfile $profile): string {
+            $name = trim((string) ($profile->user?->name ?? ''));
+            $email = (string) ($profile->user?->email ?? '');
 
-        if ($contacts->isEmpty()) {
-            return null;
-        }
-
-        $labels = $contacts->take(40)->map(function (Contact $contact): string {
-            $name = $contact->displayName();
-
-            return $name ? "{$name} ({$contact->email})" : (string) $contact->email;
+            return $name ? "{$name} ({$email})" : $email;
         });
 
-        $remaining = $contacts->count() - $labels->count();
+        $remaining = $profiles->count() - $labels->count();
         $summary = $labels->implode(', ');
 
         if ($remaining > 0) {
             $summary .= " and {$remaining} more";
         }
 
-        return "{$contacts->count()} selected: {$summary}";
+        return "{$profiles->count()} selected: {$summary}";
     }
 }

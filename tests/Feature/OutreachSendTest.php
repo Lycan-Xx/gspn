@@ -15,6 +15,7 @@ use App\Models\Sector;
 use App\Models\User;
 use App\Support\Outreach\AudienceResolver;
 use App\Support\Outreach\CampaignHtml;
+use App\Support\Outreach\ContactSync;
 use App\Support\Resend\ResendGateway;
 use App\Support\Resend\ResendSegments;
 use Database\Seeders\ContributionTypeSeeder;
@@ -48,15 +49,7 @@ class OutreachSendTest extends TestCase
 
     private function optedInMember(array $profile = []): MemberProfile
     {
-        $member = MemberProfile::factory()->create(['newsletter_opt_in' => true] + $profile);
-        Contact::factory()->create([
-            'email' => $member->user->email,
-            'status' => ContactStatus::Registered,
-            'user_id' => $member->user_id,
-            'registered_at' => now(),
-        ]);
-
-        return $member;
+        return MemberProfile::factory()->create(['newsletter_opt_in' => true] + $profile);
     }
 
     private function runJob(Campaign $campaign): void
@@ -66,6 +59,7 @@ class OutreachSendTest extends TestCase
             app(ResendSegments::class),
             app(CampaignHtml::class),
             app(AudienceResolver::class),
+            app(ContactSync::class),
         );
     }
 
@@ -78,6 +72,8 @@ class OutreachSendTest extends TestCase
             'body_html' => '<p>Hello members</p>',
         ]);
 
+        $this->assertSame(0, Contact::count());
+
         $this->runJob($campaign);
 
         $campaign->refresh();
@@ -87,6 +83,10 @@ class OutreachSendTest extends TestCase
         $this->assertSame('seg_members', $campaign->resend_segment_id);
         $this->assertNotNull($campaign->sent_at);
         $this->assertNull($campaign->error_message);
+
+        $contact = Contact::where('email', $member->user->email)->firstOrFail();
+        $this->assertNotNull($contact->resend_contact_id);
+        $this->assertContains($contact->resend_contact_id, $this->resend->segments['seg_members']);
 
         $this->assertCount(1, $this->resend->broadcasts);
         $params = $this->resend->broadcasts[0];
@@ -116,10 +116,9 @@ class OutreachSendTest extends TestCase
         $this->assertSame(1, $campaign->fresh()->recipient_count);
 
         $gbContact = Contact::where('email', $gbMember->user->email)->firstOrFail();
-        $usContact = Contact::where('email', $usMember->user->email)->firstOrFail();
         $this->assertNotNull($gbContact->resend_contact_id);
         $this->assertSame([$gbContact->resend_contact_id], $this->resend->segments['seg_filtered']);
-        $this->assertNotSame($usContact->resend_contact_id, $gbContact->resend_contact_id);
+        $this->assertNull(Contact::where('email', $usMember->user->email)->first());
 
         $this->assertSame('seg_filtered', $this->resend->broadcasts[0]['segment_id']);
         $this->assertSame(1, $campaign->fresh()->recipient_count);
@@ -128,7 +127,8 @@ class OutreachSendTest extends TestCase
         $second = Campaign::factory()->filtered(['countries' => ['US']])->create(['subject' => 'US meetup']);
         $this->runJob($second);
 
-        $usContact->refresh();
+        $usContact = Contact::where('email', $usMember->user->email)->firstOrFail();
+        $this->assertNotNull($usContact->resend_contact_id);
         $this->assertSame([$usContact->resend_contact_id], $this->resend->segments['seg_filtered']);
         $this->assertSame(1, $second->fresh()->recipient_count);
     }
@@ -139,14 +139,11 @@ class OutreachSendTest extends TestCase
         $second = $this->optedInMember();
         $unselected = $this->optedInMember();
         $optedOut = MemberProfile::factory()->create(['newsletter_opt_in' => false]);
-
-        $firstContact = Contact::where('email', $first->user->email)->firstOrFail();
-        $secondContact = Contact::where('email', $second->user->email)->firstOrFail();
-        $unselectedContact = Contact::where('email', $unselected->user->email)->firstOrFail();
-        $optedOutContact = Contact::factory()->create([
-            'email' => $optedOut->user->email,
-            'status' => ContactStatus::Registered,
-            'user_id' => $optedOut->user_id,
+        $suppressed = $this->optedInMember();
+        Contact::factory()->create([
+            'email' => $suppressed->user->email,
+            'status' => ContactStatus::Unsubscribed,
+            'user_id' => $suppressed->user_id,
             'registered_at' => now(),
         ]);
 
@@ -157,16 +154,15 @@ class OutreachSendTest extends TestCase
             'subject' => 'Hand-picked members',
             'audience' => CampaignAudience::Selected,
             'filters' => [
-                'contact_ids' => [$firstContact->id, $secondContact->id, $optedOutContact->id],
+                'member_ids' => [$first->id, $second->id, $optedOut->id, $suppressed->id],
             ],
         ]);
 
         $this->runJob($campaign);
 
         $campaign->refresh();
-        $firstContact->refresh();
-        $secondContact->refresh();
-        $unselectedContact->refresh();
+        $firstContact = Contact::where('email', $first->user->email)->firstOrFail();
+        $secondContact = Contact::where('email', $second->user->email)->firstOrFail();
 
         $this->assertSame(CampaignStatus::Sent, $campaign->status);
         $this->assertSame(2, $campaign->recipient_count);
@@ -174,13 +170,14 @@ class OutreachSendTest extends TestCase
         $this->assertSame('seg_filtered', $this->resend->broadcasts[0]['segment_id']);
         $this->assertNotNull($firstContact->resend_contact_id);
         $this->assertNotNull($secondContact->resend_contact_id);
-        $this->assertNull($unselectedContact->resend_contact_id);
+        $this->assertNull(Contact::where('email', $unselected->user->email)->first());
+        $this->assertNull(Contact::where('email', $optedOut->user->email)->first());
         $this->assertEqualsCanonicalizing(
             [$firstContact->resend_contact_id, $secondContact->resend_contact_id],
             $this->resend->segments['seg_filtered'],
         );
         $this->assertNotContains($staleId, $this->resend->segments['seg_filtered']);
-        $this->assertNotContains($optedOut->user->email, array_column($this->resend->contacts, 'email'));
+        $this->assertNotContains($suppressed->user->email, array_column($this->resend->contacts, 'email'));
     }
 
     public function test_scheduling_a_campaign_passes_scheduled_at_to_resend(): void

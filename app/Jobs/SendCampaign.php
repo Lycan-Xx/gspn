@@ -5,10 +5,10 @@ namespace App\Jobs;
 use App\Enums\CampaignAudience;
 use App\Enums\CampaignStatus;
 use App\Models\Campaign;
-use App\Models\Contact;
 use App\Support\AdminLog;
 use App\Support\Outreach\AudienceResolver;
 use App\Support\Outreach\CampaignHtml;
+use App\Support\Outreach\ContactSync;
 use App\Support\Resend\ResendGateway;
 use App\Support\Resend\ResendSegments;
 use Illuminate\Bus\Queueable;
@@ -21,8 +21,8 @@ use Throwable;
 
 /**
  * Hands a campaign to Resend Broadcasts (spec §6 "campaigns").
- * Uses the synced Invitees/Members segments, or clears and refills the single Filtered segment
- * for filtered and selected-member campaigns.
+ * Member audiences are resolved from member profiles: missing contacts are created and the
+ * Invitees, Members or shared Filtered segment is brought in line with the eligible recipients.
  * Failures leave the campaign in the Failed state with a readable error so it can be retried.
  */
 class SendCampaign implements ShouldQueue
@@ -36,6 +36,7 @@ class SendCampaign implements ShouldQueue
         ResendSegments $segments,
         CampaignHtml $html,
         AudienceResolver $resolver,
+        ContactSync $contactSync,
     ): void {
         $campaign = Campaign::find($this->campaignId);
 
@@ -69,7 +70,7 @@ class SendCampaign implements ShouldQueue
         ]);
 
         try {
-            $segmentId = $this->resolveSegment($campaign, $resend, $segments, $resolver);
+            $segmentId = $this->resolveSegment($campaign, $resend, $segments, $resolver, $contactSync);
 
             if (! $segmentId) {
                 throw new \RuntimeException('The Resend segment is not set up. Run php artisan newsletter:setup and add the segment ids to .env.');
@@ -134,40 +135,48 @@ class SendCampaign implements ShouldQueue
         ResendGateway $resend,
         ResendSegments $segments,
         AudienceResolver $resolver,
+        ContactSync $contactSync,
     ): ?string {
         return match ($campaign->audience) {
             CampaignAudience::Invitees => $segments->id('invitees'),
-            CampaignAudience::Members => $segments->id('members'),
-            CampaignAudience::Filtered, CampaignAudience::Selected => $this->fillSharedSegment($campaign, $resend, $segments, $resolver),
+            CampaignAudience::Members => $this->fillSegment($campaign, $resend, $segments, 'members', $resolver, $contactSync),
+            CampaignAudience::Filtered, CampaignAudience::Selected => $this->fillSegment($campaign, $resend, $segments, 'filtered', $resolver, $contactSync),
         };
     }
 
     /**
-     * Resend Free allows three segments, so filtered and selected campaigns reuse the single
-     * Filtered segment: clear whoever was in it, then add this campaign's eligible recipients.
+     * Make the target segment hold exactly this campaign's eligible member recipients. The
+     * Members segment is kept current here too, while Filtered and Selected reuse the single
+     * Filtered segment (Resend Free allows three segments).
      */
-    private function fillSharedSegment(
+    private function fillSegment(
         Campaign $campaign,
         ResendGateway $resend,
         ResendSegments $segments,
+        string $segmentKey,
         AudienceResolver $resolver,
+        ContactSync $contactSync,
     ): ?string {
-        $segmentId = $segments->id('filtered');
+        $segmentId = $segments->id($segmentKey);
 
         if (! $segmentId) {
             return null;
         }
 
-        foreach ($resend->segmentContacts($segmentId) as $contact) {
-            $resend->removeFromSegment($contact['id'], $segmentId);
-        }
+        $expected = [];
 
-        $contacts = $resolver
-            ->contacts($campaign->type, $campaign->audience, (array) ($campaign->filters ?? []))
+        $profiles = $resolver
+            ->profiles($campaign->type, $campaign->audience, (array) ($campaign->filters ?? []))
+            ->with('user')
             ->get();
 
-        foreach ($contacts as $contact) {
-            /** @var Contact $contact */
+        foreach ($profiles as $profile) {
+            $contact = $contactSync->contactForSend($profile);
+
+            if (! $contact) {
+                continue;
+            }
+
             $resendId = $contact->resend_contact_id;
 
             if (! $resendId) {
@@ -176,7 +185,24 @@ class SendCampaign implements ShouldQueue
             }
 
             $resend->setContactUnsubscribed($resendId, false);
-            $resend->addToSegment($resendId, $segmentId);
+            $expected[$resendId] = true;
+        }
+
+        $current = [];
+        foreach ($resend->segmentContacts($segmentId) as $contact) {
+            $current[$contact['id']] = true;
+        }
+
+        foreach (array_keys($current) as $resendId) {
+            if (! isset($expected[$resendId])) {
+                $resend->removeFromSegment($resendId, $segmentId);
+            }
+        }
+
+        foreach (array_keys($expected) as $resendId) {
+            if (! isset($current[$resendId])) {
+                $resend->addToSegment($resendId, $segmentId);
+            }
         }
 
         return $segmentId;
