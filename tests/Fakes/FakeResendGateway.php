@@ -33,6 +33,10 @@ class FakeResendGateway implements ResendGateway
 
     public bool $failBroadcasts = false;
 
+    public bool $failContacts = false;
+
+    public int $contactAttempts = 0;
+
     private int $nextContact = 1;
 
     private int $nextSegment = 1;
@@ -68,6 +72,12 @@ class FakeResendGateway implements ResendGateway
 
     public function ensureContact(string $email, ?string $firstName = null, ?string $lastName = null): string
     {
+        $this->contactAttempts++;
+
+        if ($this->failContacts) {
+            throw new \RuntimeException('The API key cannot manage contacts.');
+        }
+
         $email = mb_strtolower(trim($email));
 
         foreach ($this->contacts as &$contact) {

@@ -27,6 +27,19 @@ class SyncContactToResend implements ShouldQueue
 
     public function __construct(public int $contactId) {}
 
+    /**
+     * Queue the Resend sync without letting an external API failure break the local action
+     * (for example, a send-only API key cannot manage contacts).
+     */
+    public static function push(int $contactId): void
+    {
+        try {
+            static::dispatch($contactId)->afterCommit();
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     public function handle(ResendGateway $resend, ResendSegments $segments): void
     {
         $contact = Contact::with('user.memberProfile')->find($this->contactId);

@@ -77,7 +77,7 @@ class ContactImport
                 'registered_at' => $user ? Carbon::now() : null,
             ]);
 
-            SyncContactToResend::dispatch($contact->id)->afterCommit();
+            SyncContactToResend::push($contact->id);
             $counts['imported']++;
         }
 

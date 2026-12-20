@@ -68,7 +68,7 @@ class ContactSync
         }
 
         $contact->save();
-        SyncContactToResend::dispatch($contact->id)->afterCommit();
+        SyncContactToResend::push($contact->id);
 
         return $contact;
     }
