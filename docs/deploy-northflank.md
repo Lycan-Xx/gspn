@@ -191,7 +191,9 @@ where the scheduler is configured (Truehost cron: `* * * * * php artisan schedul
 git push origin master:staging
 ```
 
-Northflank rebuilds and redeploys on every push to `staging`. Migrations run on start.
+Northflank rebuilds and redeploys on every push to `staging`. Migrations run on start, along
+with the idempotent `newsletter:backfill` command that opts current members in to the
+newsletter, creates missing contact rows and syncs new contacts to Resend.
 
 ## Good to know
 

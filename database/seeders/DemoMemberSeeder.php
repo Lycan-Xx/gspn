@@ -6,6 +6,7 @@ use App\Models\ContributionType;
 use App\Models\MemberProfile;
 use App\Models\Qualification;
 use App\Models\Sector;
+use App\Support\Outreach\ContactSync;
 use Illuminate\Database\Seeder;
 
 /**
@@ -24,6 +25,11 @@ class DemoMemberSeeder extends Seeder
 
         MemberProfile::factory()
             ->count($count)
+            ->state([
+                'contactable_by_gspn' => true,
+                'newsletter_opt_in' => true,
+                'share_with_partners' => true,
+            ])
             ->create()
             ->each(function (MemberProfile $profile) use ($sectorIds, $contributionIds) {
                 $sectors = $sectorIds->random(fake()->numberBetween(1, 3))->values();
@@ -45,6 +51,7 @@ class DemoMemberSeeder extends Seeder
                 }
 
                 $profile->refreshCompleteness();
+                app(ContactSync::class)->forProfile($profile, true);
             });
     }
 }
