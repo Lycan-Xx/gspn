@@ -132,6 +132,7 @@ class OutreachCampaignTest extends TestCase
     public function test_test_send_uses_laravel_mail_with_the_rendered_html_and_placeholder_link(): void
     {
         Mail::fake();
+        config(['gspn.admin_inbox' => 'replies@example.com']);
         $campaign = Campaign::factory()->create(['subject' => 'Spring news']);
 
         app(CampaignTester::class)->send($campaign, 'admin@example.com');
@@ -140,6 +141,7 @@ class OutreachCampaignTest extends TestCase
             $html = $mail->render();
 
             return $mail->hasTo('admin@example.com')
+                && $mail->hasReplyTo('replies@example.com')
                 && $mail->subject === '[Test] Spring news'
                 && str_contains($html, route('account.privacy'))
                 && str_contains($html, '<p>');

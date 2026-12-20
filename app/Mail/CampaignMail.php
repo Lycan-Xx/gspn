@@ -18,5 +18,9 @@ class CampaignMail extends Mailable
     ) {
         $this->subject = $subjectLine;
         $this->html($html);
+
+        if (filled($inbox = config('gspn.admin_inbox'))) {
+            $this->replyTo($inbox, (string) config('gspn.name'));
+        }
     }
 }
