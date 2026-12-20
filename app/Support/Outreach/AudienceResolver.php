@@ -45,7 +45,6 @@ class AudienceResolver
         $query = MemberProfile::query()
             ->where('newsletter_opt_in', true)
             ->whereNull('deletion_requested_at')
-            ->activeMembers()
             ->whereHas('user', fn (Builder $user) => $user->where('role', Role::Member->value));
 
         $this->excludeSuppressed($query);

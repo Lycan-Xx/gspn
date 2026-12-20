@@ -91,7 +91,7 @@ class CampaignForm
                         ->live()
                         ->getSearchResultsUsing(fn (?string $search): array => self::searchMemberOptions((string) $search))
                         ->getOptionLabelsUsing(fn (mixed $values): array => self::selectedMemberLabels(is_array($values) ? $values : []))
-                        ->helperText('Only opted-in members with active accounts are listed. Anyone who opts out or requests deletion is skipped at send time.'),
+                        ->helperText('Only opted-in members are listed. Anyone who opts out, is suppressed or requests deletion is skipped at send time.'),
                 ]),
             Placeholder::make('estimated_recipients')
                 ->label('Estimated recipients')

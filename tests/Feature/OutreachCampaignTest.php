@@ -95,7 +95,7 @@ class OutreachCampaignTest extends TestCase
         $this->assertSame(4, $resolver->count(CampaignType::Newsletter, CampaignAudience::Filtered, []));
     }
 
-    public function test_selected_audience_only_counts_chosen_opted_in_active_members(): void
+    public function test_selected_audience_only_counts_chosen_opted_in_members_without_suppression_or_deletion(): void
     {
         $first = $this->optedInMember();
         $second = $this->optedInMember();
@@ -103,6 +103,8 @@ class OutreachCampaignTest extends TestCase
 
         $optedOut = MemberProfile::factory()->create(['newsletter_opt_in' => false]);
 
+        // Unverified and suspended accounts still keep their newsletter consent.
+        $unverified = $this->optedInMember([], ['email_verified_at' => null]);
         $suspended = $this->optedInMember();
         $suspended->user->update(['status' => AccountStatus::Suspended]);
 
@@ -116,14 +118,17 @@ class OutreachCampaignTest extends TestCase
             'registered_at' => now(),
         ]);
 
+        config(['gspn.require_email_verification' => true]);
+
         $resolver = app(AudienceResolver::class);
 
-        $this->assertSame(2, $resolver->count(CampaignType::Newsletter, CampaignAudience::Selected, [
+        $this->assertSame(4, $resolver->count(CampaignType::Newsletter, CampaignAudience::Selected, [
             'member_ids' => [
                 $first->id,
                 $second->id,
                 $first->id,
                 $optedOut->id,
+                $unverified->id,
                 $suspended->id,
                 $deletionRequested->id,
                 $unsubscribed->id,
