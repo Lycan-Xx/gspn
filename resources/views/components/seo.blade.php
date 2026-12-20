@@ -11,7 +11,7 @@
     $fullTitle = $title ? $title.' · '.$siteName : $siteName.' · '.config('gspn.tagline');
     $description ??= 'Adamawa PTDF Scholars and Professionals connects professionals of Adamawa origin, at home and abroad, with opportunities to contribute their expertise.';
     $canonical = url()->current();
-    $image = $image ? url($image) : asset('images/og-default.png');
+    $image = $image ? url($image) : asset('images/og-default.jpg');
 @endphp
 
 <title>{{ $fullTitle }}</title>
@@ -27,8 +27,8 @@
 <meta property="og:description" content="{{ $description }}">
 <meta property="og:url" content="{{ $canonical }}">
 <meta property="og:image" content="{{ $image }}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="846">
 <meta property="og:locale" content="en_NG">
 
 <meta name="twitter:card" content="summary_large_image">

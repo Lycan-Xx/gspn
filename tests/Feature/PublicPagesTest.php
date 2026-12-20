@@ -66,9 +66,35 @@ class PublicPagesTest extends TestCase
         $this->get('/contact')->assertOk()->assertSee('Send message');
     }
 
-    public function test_pages_are_noindexed_outside_production(): void
+    public function test_public_pages_are_noindexed_outside_production(): void
     {
         $this->get('/')->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+    }
+
+    public function test_public_pages_publish_favicon_manifest_and_social_metadata(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('<link rel="icon" href="'.asset('favicon.ico').'" sizes="any">', false)
+            ->assertSee('<link rel="manifest" href="'.asset('site.webmanifest').'">', false)
+            ->assertSee('<link rel="apple-touch-icon" href="'.asset('apple-touch-icon.png').'">', false)
+            ->assertSee('<link rel="canonical" href="'.url('/').'">', false)
+            ->assertSee('<meta property="og:image" content="'.asset('images/og-default.jpg').'">', false)
+            ->assertSee('<meta property="og:image:width" content="1600">', false)
+            ->assertSee('<meta property="og:image:height" content="846">', false)
+            ->assertSee('<meta name="twitter:card" content="summary_large_image">', false);
+
+        $this->assertFileExists(public_path('favicon.ico'));
+        $this->assertFileExists(public_path('apple-touch-icon.png'));
+        $this->assertFileExists(public_path('site.webmanifest'));
+        $this->assertFileExists(public_path('images/og-default.jpg'));
+
+        $this->assertSame([1600, 846, IMAGETYPE_JPEG], array_slice(getimagesize(public_path('images/og-default.jpg')), 0, 3));
+        $this->assertSame([180, 180, IMAGETYPE_PNG], array_slice(getimagesize(public_path('apple-touch-icon.png')), 0, 3));
+
+        $manifest = json_decode(file_get_contents(public_path('site.webmanifest')), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('/favicon.ico', $manifest['icons'][0]['src']);
+        $this->assertSame('16x16 32x32 48x48 64x64 128x128', $manifest['icons'][0]['sizes']);
     }
 
     public function test_contact_form_stores_the_enquiry_and_notifies_the_admin_inbox(): void

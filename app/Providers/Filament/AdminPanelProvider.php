@@ -63,7 +63,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(config('gspn.name'))
             ->brandLogo(fn () => asset('images/brand/adamawa-ptdf-wordmark.svg'))
             ->brandLogoHeight('2rem')
-            ->favicon(fn () => asset('favicon.svg'))
+            ->favicon(fn () => asset('favicon.ico'))
             // The public site's own green and ochre scales, so buttons are GSPN green (#0F4C45 at 600)
             // rather than the bright teal Color::hex() derives from it.
             ->colors([
